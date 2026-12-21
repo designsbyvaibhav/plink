@@ -18,7 +18,7 @@ Clickable web prototype, shown as a phone screen, of an Android app. People pick
 - `home-screen.html`: the home screen: B's big jar with C's details below, and yesterday's recap in the morning. Needs the three shared files beside it.
 - `home.html`: open this one. Shows `home-screen.html` with its versions in a panel on the left, and holds the list of versions.
 - `onboarding.html`, `onboarding-screen.html`: onboarding, one file with one jar throughout: the splash, the four questions with a jar that reacts, the monthly number, "How it works" (four points, with the permission asks), then home with the person's own things.
-- `plink.html`: open this one first. A dropdown switches between onboarding versions, home versions, and the complete app flow (`onboarding-screen.html`, splash to home).
+- `index.html` (was `plink.html`): open this one first. A dropdown switches between onboarding versions, home versions, and the complete app flow (`onboarding-screen.html`, splash to home).
 - `versions.js`, `versions-play.js`: the panel (with its own styles), and the animation of what changed. Shared by all screens.
 - `versions/`: frozen copies of older versions. Never edit them.
 
