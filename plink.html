@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plink</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="design-system.css">
+<style>
+body { display:flex; flex-direction:column; height:100vh; overflow:hidden; }
+header { display:flex; align-items:center; gap:var(--space-12); padding:12px 24px; background:var(--color-surface); }
+/* Own arrow, so it can sit 18px in from the edge */
+select { appearance:none; height:44px; padding:0 44px 0 18px; border:0; border-radius:var(--radius-22); background:var(--color-card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' width='12' height='8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%234A2233' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 18px center; color:var(--color-text); font:inherit; font-weight:700; cursor:pointer; }
+select:focus-visible { outline:3px solid var(--color-text); outline-offset:2px; }
+/* The open list in our style, where the browser allows it (Chrome); others keep their own list */
+@supports (appearance:base-select) {
+  select, ::picker(select) { appearance:base-select; }
+  select { display:inline-flex; align-items:center; }
+  select::picker-icon { display:none; }
+  ::picker(select) { margin-top:var(--space-8); padding:4px; border:0; border-radius:var(--radius-22); background:var(--color-card); box-shadow:var(--shadow-float); color:var(--color-text); font:inherit; }
+  option { height:44px; padding:0 18px; border-radius:var(--radius-22); font-weight:700; cursor:pointer; }
+  option::checkmark { display:none; }
+  option:hover, option:focus-visible { background:var(--color-action-soft); outline:0; }
+  option:checked { background:var(--color-text); color:var(--white); }
+}
+iframe { flex:1; width:100%; border:0; }
+</style>
+</head>
+<body>
+<header>
+  <label for="view" class="title">Plink</label>
+  <select id="view">
+    <option value="onboarding.html">Onboarding versions</option>
+    <option value="home.html">Home versions</option>
+    <option value="onboarding-screen.html">Complete app flow</option>
+  </select>
+</header>
+<iframe title="Plink" id="frame"></iframe>
+<script>
+// Remembers the choice in the address, so reloading keeps it
+const view = document.getElementById('view'), frame = document.getElementById('frame');
+const show = () => { frame.src = view.value; location.hash = view.value; };
+if ([...view.options].some(o => o.value === location.hash.slice(1))) view.value = location.hash.slice(1);
+view.addEventListener('change', show);
+show();
+</script>
+</body>
+</html>

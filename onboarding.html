@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plink: onboarding</title>
+<meta name="claude:search" content="Clickable phone prototype of the Plink onboarding, with a panel of its versions on the left. So far the splash, where the sun turns into the lid of a jar of coins, and the four setup questions.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="design-system.css">
+</head>
+<body>
+<script src="versions.js"></script>
+<script>
+// Oldest first. The last one is onboarding-screen.html itself, the others are in versions/onboarding/.
+// `state` is what to pick in the screen's own controls so the change can be seen.
+showVersions('onboarding', [
+  { title: 'Splash', note: 'The sun comes up, turns into the lid, spins, and tips over to show the jar. The coins hop out on “Continue”.', state: { step: 'splash' } },
+  { title: 'A solid jar', note: 'The jar hides behind its lid from the start, and comes into view as they turn and tip together. Press “Play again” to compare.', state: { step: 'splash' } },
+  { title: 'Named Plink', note: 'The app and the jar are now called Plink. It was “Spend Watch”.', state: { step: 'splash' } },
+  // No `look` here: the panel also sends this to version 3, which doesn't have one
+  { title: 'Three ways to say hello', note: 'A bolder name and a line on what Plink does. Switch between A, B and C beside the phone.', state: { step: 'splash' } },
+  { title: 'Under the jar', note: 'You picked A. B and C can still be seen in version 4.', state: { step: 'splash' } },
+  { title: 'Four questions', note: 'What it is, what it costs, which one you buy most, and how many a day. The jar moves to sit on each question.', state: { step: 'empty' } },
+  { title: 'Up to 4 prices', note: 'The line under “What does one cost?” now says how many prices you can add.', state: { step: 'price' } },
+  { title: 'A jar that reacts', note: 'It looks at what you type, blinks, squints when an answer is right, and holds up your thing’s coin, which grows with its price.', state: { step: 'empty' } },
+  { title: 'The number', note: 'What your answers cost a month and a year, worked out by the app’s own sums. The coin flies down beside the name. Add up to 3 things.', state: { step: 'number' } },
+  { title: 'Start saving', note: 'The button on the number now says “Start saving” instead of “Continue”.', state: { step: 'number' } },
+  { title: 'How it works', note: 'After the number the jar explains, one point at a time, how saving, payments, nudges and mornings work. It asks to see payments on the second point and to send notifications on the third.', state: { step: 'how1' } },
+  { title: 'Two ways to show saving', note: 'Point 1 now comes from the jar in a speech bubble, and shows skipped ones turning into coins. Switch between A (tally marks) and B (the monthly bill counting down) beside the phone.', state: { step: 'how1' } },
+  { title: 'Tally marks it is', note: 'You picked A. The marks start pale, the ones you still buy fill in, and the rest fly into the jar as coins while the count goes down. B can still be seen in version 12.', state: { step: 'how1' } },
+  { title: 'A bolder count', note: 'The number under the marks is bigger and bold, and it bumps each time a coin lands.', state: { step: 'how1' } },
+  { title: 'Bubble above the jar', note: 'The jar’s speech bubble now sits in the sky above it, with its tail pointing down at the lid.', state: { step: 'how1' } },
+  { title: 'No sheet on point 1', note: 'The cream sheet is gone: the sky runs to the bottom, the jar is bigger, and the marks sit right under it, above Continue. The count now reads “5 of 10”.', state: { step: 'how1' } },
+  { title: 'Two ways to show payments', note: 'Point 2 loses its sheet too. Switch beside the phone between A (payments float past and the jar keeps yours) and B (a bank alert drops in and the jar tags it).', state: { step: 'how2', pay: 'a' } },
+  { title: 'Bank alert it is', note: 'You picked B. When the alert drops in at the top, the jar looks up at it, face lifted, and follows it down as it lands. A can still be seen in version 17.', state: { step: 'how2' } },
+  { title: 'A tidier bank alert', note: 'In the alert’s top line, the ₹ logo and “Bank” now share the same middle, and “now” sits in the far right corner. The dot between them is gone.', state: { step: 'how2' } },
+  { title: 'A day of nudges', note: 'Point 3 loses its sheet. Three of Plink’s nudges come in one after another under the jar, the count going up through the day. The first waits at the top while the jar looks up, like the bank alert.', state: { step: 'how3' } },
+  { title: 'Night to morning', note: 'Point 4 loses its sheet. Night falls with the jar asleep, morning comes as it wakes, and yesterday’s message drops in with its coins. “Drop it in” flies them into the jar, then the button says Continue.', state: { step: 'how4' } },
+  { title: 'On to home', note: 'Continue after point 4 now goes home: the jar settles into the real home screen with your own things, ₹0 saved, 0 today, and “Coins you save today arrive tomorrow morning.” Paying cash works there too.', state: { step: 'home' } },
+  { title: 'Cash with several prices', note: 'At home, the coin under “Paid cash” opens a sheet with your prices. Tap each one you paid for, − to take one back, then Update.', state: { step: 'home' } },
+  { title: 'Sheet stays up', note: 'Tapping a price in the cash sheet no longer drops it and raises it again: only the prices change.', state: { step: 'home' } },
+  { title: 'Prices pop', note: 'A price you tap in the cash sheet pops a little as it fills in, instead of changing all at once.', state: { step: 'home' } },
+  { title: 'Today label', note: 'At home, a small “Today” label sits above today’s count.', state: { step: 'home' } },
+]);
+</script>
+</body>
+</html>

@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spend Watch: onboarding</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="design-system.css">
+<style>
+body { padding:16px 24px; }
+
+/* Outside the phone */
+.bar { display:flex; flex-wrap:wrap; gap:16px 40px; align-items:center; justify-content:center; margin-bottom:16px; }
+.bar h1 { font-size:28px; line-height:36px; font-weight:800; }
+.bar p { max-width:220px; }
+fieldset { display:flex; gap:4px; margin:0; padding:4px; border:0; border-radius:26px; background:#F6EEE6; }
+fieldset input { position:absolute; opacity:0; }
+fieldset span { display:block; height:44px; padding:11px 18px 0; border-radius:var(--radius-22); cursor:pointer; }
+fieldset input:checked + span { background:var(--color-text); color:var(--white); }
+@media (min-width:900px) {
+  .bar { position:absolute; left:24px; top:24px; flex-direction:column; align-items:flex-start; }
+  fieldset { flex-direction:column; }
+}
+/* Scaled by fit(). The margin takes back the height that scaling leaves empty. */
+#onboarding { width:var(--phone-width); height:var(--phone-height); margin:0 auto calc(932px * (var(--z) - 1)); transform:scale(var(--z)); transform-origin:top; }
+
+/* Splash */
+.phone > .jar { z-index:1; }
+.night { position:absolute; inset:0; background:linear-gradient(var(--sky-top), var(--sky-bottom)) 0 0/100% 640px no-repeat var(--sky-bottom); opacity:0; }
+.welcome { position:absolute; z-index:1; left:var(--screen-edge); right:var(--screen-edge); bottom:44px; text-align:center; }
+.welcome .mid { margin-bottom:var(--space-28); }
+</style>
+</head>
+<body>
+<div class="bar">
+  <h1>Onboarding</h1>
+  <fieldset aria-label="Step">
+    <label><input type="radio" name="step" value="splash" checked><span>Splash</span></label>
+    <label><input type="radio" name="step" value="empty"><span>After “Continue”</span></label>
+  </fieldset>
+  <button class="pill" data-again>Play again</button>
+  <p class="small soft">Tap the phone to skip the animation.</p>
+</div>
+<div id="onboarding" data-screen></div>
+
+<script src="rules.js"></script>
+<script src="parts.js"></script>
+<script src="../../../versions-play.js"></script>
+<script>
+const $ = id => document.getElementById(id), q = sel => $('onboarding').querySelector(sel);
+const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+const svg = (tag, inner = '') => { const g = document.createElementNS('http://www.w3.org/2000/svg', tag); g.innerHTML = inner; return g; };
+
+// The page always holds the finished picture. Each animation only says where things come from,
+// so finishing one early, by a tap or from the versions panel, always lands on the right picture.
+const from = (el, frames, delay, duration, easing = 'ease-out') => el.animate(frames, { delay, duration, easing, fill: 'backwards' });
+const running = () => $('onboarding').getAnimations({ subtree: true });
+
+const JAR = [55, 215, 320], LID = [120, 29.5, 84, 43]; // lid: middle, radius and height, in the jar's own drawing
+const HILL = 'M0 640Q215 560 430 640V932H0z';
+// All three kinds, as big as fits under the face. An example, not real savings.
+const SPLASH_COINS = settle([1, 1.3, 1.15, 1, 1, 1.3, 1, 1.15, 1.3, 1, 1.15, 1, 1, 1.3], 20, LID_LINE)
+  .map(([x, y, r], i) => `<g class="hop" data-x="${x}" data-y="${y}">${coin([0, 1, 2, 0, 0, 1, 0, 2, 1, 0, 2, 0, 0, 1][i], x, y, r, turn(i))}</g>`).join('');
+
+// The lid from above: a disc with ridges round its edge. The sun is the same size and lies on top of it.
+const teeth = Array.from({ length: 28 }, (_, i) => `<rect x="-4.5" y="-88" width="9" height="12" rx="3.5" transform="rotate(${i * 360 / 28})" fill="var(--jar-lid-ridge)"/>`).join('');
+const sunArt = () => `<svg class="scene sun" aria-hidden="true" viewBox="0 0 240 352" width="${JAR[2]}" height="${JAR[2] * 352 / 240}" style="inset:auto; left:${JAR[0]}px; top:${JAR[1]}px; overflow:visible; opacity:0">
+<g class="rise"><circle class="glow" cx="${LID[0]}" cy="${LID[1]}" r="122" fill="var(--color-star)" opacity="0"/>
+<g transform="translate(${LID[0]} ${LID[1]})"><g class="under"><circle r="${LID[2]}" fill="var(--jar-lid-ridge)"/></g><g class="band"></g>
+<g class="top"><g class="spin"><g class="teeth">${teeth}</g><circle r="${LID[2]}" fill="var(--jar-lid-bottom)"/><circle r="72" fill="var(--jar-lid-top)"/><path d="M-50-22A55 55 0 0 1-14-53" fill="none" stroke="var(--jar-lid-shine)" stroke-width="8" stroke-linecap="round"/><path d="M50 22A55 55 0 0 1 14 53" fill="none" stroke="var(--jar-lid-shine)" stroke-width="8" stroke-linecap="round" opacity=".5"/></g><circle class="disc" r="${LID[2] + 1}" fill="var(--coin-2)" opacity="0"/></g></g></g></svg>`;
+
+const hill = `<path d="${HILL}" fill="var(--color-surface)"/>`;
+const view = (jarHtml, rest = '') => {
+  time = 'morning';
+  const clouds = cloud(-40, 70, 1) + cloud(352, 120, 1) + cloud(-58, 470, .9);
+  time = 'night';
+  const starry = stars();
+  time = 'morning';
+  return `<div class="phone" data-time="morning">${scene(clouds)}<div class="night" data-time="night">${scene(starry)}</div>${sunArt()}${scene(`${hill}<path class="dark" d="${HILL}" fill="var(--color-text)" opacity="0"/>`)}${jarHtml}<span class="clock">8:10</span>${rest}</div>`;
+};
+
+function splash(play) {
+  $('onboarding').innerHTML = view(
+    jarArt('j', JAR, { mood: 'happy', line: false, coins: SPLASH_COINS, label: 'A smiling jar with coins in it' }),
+    '<div class="welcome"><h2 class="mid">Spend Watch</h2><button class="drop" data-go>Continue</button></div>');
+  if (!play || calm()) return;
+
+  // 1. The sun comes up from behind the hill, and night turns to morning
+  const sun = q('.sun'), at = s => q('.sun ' + s);
+  from(sun, [{ opacity: 1 }, { opacity: 1 }], 0, 3300);
+  from(q('.rise'), [{ transform: 'translateY(375px)' }, { transform: 'none' }], 0, 1500, 'cubic-bezier(.4,.2,.3,1)');
+  from(q('.night'), [{ opacity: 1 }, { opacity: 0 }], 0, 1300, 'ease-in-out');
+  from(q('.dark'), [{ opacity: .6 }, { opacity: 0 }], 0, 1300, 'ease-in-out');
+  from(q('.clock'), [{ color: 'var(--color-surface)' }, { color: 'var(--color-text-on-sky)' }], 0, 1300, 'ease-in-out');
+  from(at('.glow'), [{ opacity: .55 }, { opacity: 0 }], 1200, 500);
+  // 2. It turns into the lid, seen from above, and spins
+  from(at('.teeth'), [{ transform: 'scale(.85)' }, { transform: 'none' }], 1350, 300, 'cubic-bezier(.3,1.8,.6,1)');
+  from(at('.disc'), [{ opacity: 1 }, { opacity: 0 }], 1350, 400);
+  from(at('.spin'), [{ transform: 'rotate(-540deg)' }, { transform: 'none' }], 1400, 1250, 'cubic-bezier(.4,0,.25,1)');
+  // 3. It tips to its side: the top narrows while the edge comes into view
+  const band = jarLid().cloneNode(true), tips = Array.from({ length: 13 }, (_, i) => i / 12 * Math.PI / 2), half = LID[3] / 2;
+  band.removeAttribute('style');
+  band.setAttribute('transform', `translate(${-LID[0]} ${-LID[1]})`);
+  at('.band').append(band);
+  const tip = (sel, f) => from(at(sel), tips.map(a => ({ transform: f(Math.sin(a), Math.max(0, Math.cos(a))) })), 2550, 600, 'ease-in-out');
+  tip('.top', (s, c) => `translateY(${-half * s}px) scaleY(${c})`);
+  tip('.under', (s, c) => `translateY(${half * s}px) scaleY(${c})`);
+  tip('.band', s => `scaleY(${s})`);
+  // 4. The jar drops out from under it, coins and all
+  const jar = q('.jar'), body = svg('g');
+  body.style.transformOrigin = '120px 50px';
+  body.append(...[...jar.children].filter(c => c.tagName !== 'defs' && c !== jarLid()));
+  jar.insertBefore(body, jarLid());
+  from(jar, [{ opacity: 0 }, { opacity: 0 }], 0, 3140);
+  from(body, [{ transform: 'scale(.8,0)' }, { transform: 'scale(.96,1.07)', offset: .55 }, { transform: 'scale(1.02,.97)', offset: .78 }, { transform: 'none' }], 3140, 650);
+  // Its face is asleep, then wakes up laughing
+  const awake = body.lastElementChild, asleep = svg('g', face('rest'));
+  asleep.setAttribute('opacity', 0);
+  body.append(asleep);
+  from(awake, [{ opacity: 0 }, { opacity: 0 }], 0, 4050);
+  from(asleep, [{ opacity: 1 }, { opacity: 1 }], 0, 4050);
+  from(jar, [{ transform: 'none' }, { transform: 'translateY(-16px) rotate(-2deg)', offset: .4 }, { transform: 'none' }], 4050, 380, 'ease-in-out');
+  // 5. Then the name and the button
+  from(q('.welcome'), [{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], 4200, 350);
+}
+const jarLid = () => q('.jar .lid');
+
+// The jar with nothing in it, ready to ask the first question
+const empty = () => { $('onboarding').innerHTML = view(jarArt('j', JAR, { mood: 'wait', line: false, label: 'An empty jar with its eyes open' })); };
+
+// The coins hop out through the top, the highest first, and off both sides
+async function leave() {
+  const coins = [...document.querySelectorAll('.hop')].sort((a, b) => a.dataset.y - b.dataset.y);
+  const end = 180 + coins.length * 65 + 800, mine = q('.phone');
+  q('.welcome').inert = true;
+  q('.welcome').animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' });
+  if (calm()) await Promise.all(coins.map(c => c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: 'forwards' }).finished));
+  else {
+    const open = 'translate(-70px,-16px) rotate(-20deg)';
+    jarLid().animate([{ transform: 'none' }, { transform: open, offset: 180 / end }, { transform: open, offset: 1 - 250 / end }, { transform: 'none' }], { duration: end, easing: 'linear', fill: 'forwards' });
+    await Promise.all(coins.map((c, i) => {
+      const x = +c.dataset.x, y = +c.dataset.y, side = i % 2 ? 1 : -1, up = -70 - i % 3 * 22 - y, mouth = 120 + side * 18 - x;
+      return c.animate([
+        { transform: 'none', easing: 'cubic-bezier(.2,.6,.5,1)' },
+        { transform: `translate(${mouth}px, ${up}px)`, offset: .48, easing: 'cubic-bezier(.4,0,.8,.6)' },
+        { transform: `translate(${mouth + side * 230}px, ${up + 190}px)` },
+      ], { delay: 180 + i * 65, duration: 800, fill: 'forwards' }).finished;
+    }));
+  }
+  if (mine.isConnected) { empty(); document.querySelector('[value=empty]').checked = true; }
+}
+
+// shortcut: .835 is a real phone's size on a 13-inch MacBook at 1440 x 900, change it for another display
+function fit() { $('onboarding').style.setProperty('--z', Math.max(.5, Math.min(.835, (innerHeight - $('onboarding').offsetTop - 16) / 932))); }
+addEventListener('resize', fit);
+
+const show = () => document.querySelector('[name=step]:checked').value === 'splash' ? splash(true) : empty();
+document.addEventListener('change', show);
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-again]')) { document.querySelector('[value=splash]').checked = true; splash(true); }
+  else if (e.target.closest('#onboarding') && running().length) { if (!q('.welcome').inert) running().forEach(a => a.finish()); } // a tap skips the splash, not the coins leaving
+  else if (e.target.closest('[data-go]')) leave();
+});
+fit();
+document.fonts.ready.then(show);
+</script>
+</body>
+</html>

@@ -1,0 +1,668 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plink: onboarding</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="design-system.css">
+<style>
+body { padding:16px 24px; }
+
+/* Outside the phone */
+.bar { display:flex; flex-wrap:wrap; gap:16px 40px; align-items:center; justify-content:center; margin-bottom:16px; }
+.bar h1 { font-size:28px; line-height:36px; font-weight:800; }
+.bar p { max-width:220px; }
+fieldset { display:flex; flex-wrap:wrap; gap:4px; margin:0; padding:4px; border:0; border-radius:26px; background:#F6EEE6; }
+fieldset input { position:absolute; opacity:0; }
+fieldset span { display:block; height:44px; padding:11px 18px 0; border-radius:var(--radius-22); cursor:pointer; }
+fieldset input:checked + span { background:var(--color-text); color:var(--white); }
+@media (min-width:900px) {
+  .bar { position:absolute; left:24px; top:24px; flex-direction:column; align-items:flex-start; }
+  fieldset { flex-direction:column; }
+}
+/* Scaled by fit(). The margin takes back the height that scaling leaves empty. */
+#onboarding { width:var(--phone-width); height:var(--phone-height); margin:0 auto calc(932px * (var(--z) - 1)); transform:scale(var(--z)); transform-origin:top; }
+
+/* Splash */
+.phone > .jar { z-index:1; }
+.phone > .turn { z-index:2; inset:auto; pointer-events:none; overflow:visible; opacity:0; }
+.night { position:absolute; inset:0; background:linear-gradient(var(--sky-top), var(--sky-bottom)) 0 0/100% 640px no-repeat var(--sky-bottom); opacity:0; }
+.welcome { position:absolute; z-index:1; left:var(--screen-edge); right:var(--screen-edge); bottom:44px; text-align:center; }
+.welcome .soft { margin:var(--space-8) 0 var(--space-24); }
+/* Up from its place in the animation to the top of the hill, to make room for the words */
+.phone:has(.welcome) > .jar { translate:0 -70px; }
+
+/* Questions */
+.phone:has(.ask) .hill { opacity:0; }
+.ask { justify-content:flex-start; min-height:340px; }
+.ask.typing { padding-bottom:324px; } /* the keyboard is 300 */
+.ask h2:focus { outline:none; }
+.ask .drop { flex:none; margin:auto 0 var(--button-edge); }
+.drop:disabled { background:var(--color-action-soft); box-shadow:0 var(--button-edge) 0 var(--color-mark-left); color:var(--color-text-soft); cursor:default; transform:none; }
+.pill:disabled { background:none; box-shadow:inset 0 0 0 2px var(--color-action-soft); color:var(--color-text-soft); cursor:default; filter:none; }
+.back { left:20px; right:auto; top:52px; padding:0; display:grid; place-items:center; }
+.note { min-height:20px; margin:var(--space-8) 0 var(--space-12); }
+/* The jar talking: a bubble with its tail pointing up at the jar */
+.bubble { position:relative; padding:18px 22px; border-radius:var(--card-radius); background:var(--color-card); box-shadow:var(--shadow-float); transform-origin:50% -10px; }
+.bubble::before { content:''; position:absolute; left:50%; top:-9px; width:20px; height:20px; margin-left:-10px; border-radius:4px; background:var(--color-card); transform:rotate(45deg); }
+.demo { display:flex; flex-direction:column; align-items:center; gap:var(--space-8); margin-top:var(--space-24); padding:0; border:0; background:none; color:inherit; font:inherit; cursor:pointer; }
+.demo svg { overflow:visible; }
+.demo path { transition:stroke .2s, opacity .15s; }
+@media (prefers-reduced-motion:no-preference) {
+  .bubble { animation:pop .25s cubic-bezier(.3,1.4,.5,1) backwards; }
+  .demo path { animation:mark .2s ease-out backwards; }
+}
+@keyframes pop { from { transform:scale(.6); opacity:0; } }
+/* The count under the marks: big and bold, and it bumps each time it goes down */
+.demo [data-left] { display:inline-block; margin-right:4px; color:var(--color-text); font:var(--type-count); vertical-align:-4px; }
+.demo [data-left].bump { animation:bump .3s ease-out; }
+@keyframes bump { 40% { transform:scale(1.35); } }
+@keyframes mark { from { transform:translateY(-6px); opacity:0; } }
+.box { display:flex; flex:none; align-items:center; gap:4px; min-width:0; height:56px; margin-top:var(--space-16); padding:4px 20px 0; border:2px solid var(--color-text-soft); border-radius:var(--radius-32); background:var(--color-card); font:var(--type-title); }
+.box:focus-within { outline:3px solid var(--color-text); outline-offset:1px; }
+.ask input:not([type=radio]) { width:100%; min-width:0; padding:0; border:0; outline:0; background:none; color:inherit; font:inherit; }
+.chips { display:flex; flex-wrap:wrap; gap:var(--space-8); margin-top:var(--space-16); }
+.chips .pill { padding-inline:14px; }
+.add { display:flex; align-items:center; gap:var(--space-8); }
+.add .box { flex:1; }
+.add .pill { margin-top:var(--space-16); padding-inline:14px; }
+.choices { display:grid; grid-template-columns:repeat(var(--across), 1fr); gap:var(--space-12); margin:var(--space-16) 0 var(--space-24); }
+.choices label { position:relative; cursor:pointer; }
+.choices input { position:absolute; inset:0; margin:0; opacity:0; }
+.choices span { display:grid; place-items:center; height:var(--button-height); border:2px solid var(--color-mark-left); border-bottom-width:6px; border-radius:var(--radius-22); background:var(--color-card); }
+.choices input:checked + span { border-color:var(--color-action); background:var(--color-action-soft); }
+.daily { display:flex; align-items:center; gap:var(--space-16); margin-top:var(--space-12); }
+.daily .pill { flex:none; width:64px; height:64px; padding:4px 0 0; border-radius:var(--radius-32); font:var(--type-count); }
+.daily .pill[aria-disabled=true] { opacity:.45; cursor:default; }
+.ask .daily input { text-align:center; font:var(--type-amount); padding-top:6px; border-radius:var(--radius-22); }
+.ask .daily input:focus-visible { outline:3px solid var(--color-text); }
+.daily + .note { text-align:center; }
+.keys { position:absolute; left:0; right:0; bottom:0; height:300px; display:flex; flex-direction:column; gap:10px; padding:14px 6px 0; background:var(--color-mark-left); transform:translateY(100%); }
+.keys.up { transform:none; }
+.keys div { display:flex; justify-content:center; gap:6px; }
+.keys i { flex:0 1 36px; height:46px; padding-top:12px; border-radius:8px; background:var(--color-card); text-align:center; font-style:normal; }
+.keys .wide i { flex-basis:132px; }
+.keys .space { flex-basis:200px; }
+.phone:has(.ask) > .jar { transform-origin:50% 100%; transition:rotate .3s ease-out; }
+.face .open { transform-box:fill-box; transform-origin:center; }
+.face .look { transition:transform .25s ease-out; }
+.held .grow { transition:transform .4s cubic-bezier(.3,1.6,.5,1); }
+.held .float { animation:float 2.4s ease-in-out infinite; }
+@keyframes float { 50% { translate:0 -3px; } }
+@media (prefers-reduced-motion:reduce) { .held .float { animation:none; } .held .grow, .face .look { transition:none; } }
+.face .shut, .face.resting .open { opacity:0; }
+.face.resting .shut { opacity:1; }
+.ask .big { white-space:nowrap; }
+.ask .big + .title { display:flex; align-items:center; gap:6px; }
+.total { margin:var(--space-8) 0 var(--space-16); }
+.plain { align-self:center; height:var(--button-small-height); margin-top:var(--space-12); padding:3px 18px 0; background:none; font-weight:700; }
+.say { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+</style>
+</head>
+<body>
+<div class="bar">
+  <h1>Onboarding</h1>
+  <fieldset aria-label="Step">
+    <label><input type="radio" name="step" value="splash" checked><span>Splash</span></label>
+    <!-- Still called "empty", as in version 5, so the versions panel can compare the two -->
+    <label><input type="radio" name="step" value="empty"><span>1. What is it?</span></label>
+    <label><input type="radio" name="step" value="price"><span>2. What does one cost?</span></label>
+    <label><input type="radio" name="step" value="most"><span>3. Which one most?</span></label>
+    <label><input type="radio" name="step" value="daily"><span>4. How many a day?</span></label>
+    <label><input type="radio" name="step" value="number"><span>The number</span></label>
+    <label><input type="radio" name="step" value="how1"><span>How it works: saving</span></label>
+    <label><input type="radio" name="step" value="how2"><span>How it works: payments</span></label>
+    <label><input type="radio" name="step" value="how3"><span>How it works: nudges</span></label>
+    <label><input type="radio" name="step" value="how4"><span>How it works: mornings</span></label>
+  </fieldset>
+  <button class="pill" data-again>Start over</button>
+  <p class="small soft">Tap the phone to skip the animation. Picking a step fills in a cold drink as an example.</p>
+  <p class="small" data-end role="status"></p>
+</div>
+<div id="onboarding" data-screen></div>
+
+<script src="rules.js"></script>
+<script src="parts.js"></script>
+<script src="../../../versions-play.js"></script>
+<script>
+const $ = id => document.getElementById(id), q = sel => $('onboarding').querySelector(sel);
+const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+const svg = (tag, inner = '') => { const g = document.createElementNS('http://www.w3.org/2000/svg', tag); g.innerHTML = inner; return g; };
+
+// The page always holds the finished picture. Each animation only says where things come from,
+// so finishing one early, by a tap or from the versions panel, always lands on the right picture.
+const from = (el, frames, delay, duration, easing = 'ease-out') => el.animate(frames, { delay, duration, easing, fill: 'backwards' });
+const running = () => $('onboarding').getAnimations({ subtree: true });
+
+const JAR = [55, 215, 320], LID = [120, 29.5, 84, 43]; // lid: middle, radius and height, in the jar's own drawing
+const HILL = 'M0 640Q215 560 430 640V932H0z';
+// All three kinds, as big as fits under the face. An example, not real savings.
+const SPOTS = settle([1, 1.3, 1.15, 1, 1, 1.3, 1, 1.15, 1.3, 1, 1.15, 1, 1, 1.3], 20, LID_LINE)
+  .map(([x, y, r], i) => ({ x, y, r, k: [0, 1, 2, 0, 0, 1, 0, 2, 1, 0, 2, 0, 0, 1][i], turn: turn(i), z: (i % 3 - 1) * .6 * Math.sqrt(90 ** 2 - Math.min(90, Math.abs(x - 120)) ** 2) }));
+const SPLASH_COINS = SPOTS.map(c => `<g class="hop" data-x="${c.x}" data-y="${c.y}">${coin(c.k, c.x, c.y, c.r, c.turn)}</g>`).join('');
+
+// The lid from above: a disc with ridges round its edge. The sun is the same size and lies on top of it.
+const teeth = Array.from({ length: 28 }, (_, i) => `<rect x="-4.5" y="-88" width="9" height="12" rx="3.5" transform="rotate(${i * 360 / 28})" fill="var(--jar-lid-ridge)"/>`).join('');
+const lidTop = spin => `<g class="spin" transform="rotate(${-spin * 180 / Math.PI})"><g class="teeth">${teeth}</g><circle r="${LID[2]}" fill="var(--jar-lid-bottom)"/><circle r="72" fill="var(--jar-lid-top)"/><path d="M-50-22A55 55 0 0 1-14-53" fill="none" stroke="var(--jar-lid-shine)" stroke-width="8" stroke-linecap="round"/><path d="M50 22A55 55 0 0 1 14 53" fill="none" stroke="var(--jar-lid-shine)" stroke-width="8" stroke-linecap="round" opacity=".5"/></g>`;
+const sunArt = () => `<svg class="scene sun" aria-hidden="true" viewBox="0 0 240 352" width="${JAR[2]}" height="${JAR[2] * 352 / 240}" style="inset:auto; left:${JAR[0]}px; top:${JAR[1]}px; overflow:visible; opacity:0">
+<g class="rise"><circle class="glow" cx="${LID[0]}" cy="${LID[1]}" r="122" fill="var(--color-star)" opacity="0"/>
+<g transform="translate(${LID[0]} ${LID[1]})"><g class="top">${lidTop(0)}<circle class="disc" r="${LID[2] + 1}" fill="var(--coin-2)" opacity="0"/></g></g></g></svg>`;
+
+// ---- The jar as a solid thing, while it turns ----
+// Seen from above the jar is hidden behind its lid. `tilt` goes from 0 (from above) to a quarter turn (from the side),
+// `spin` turns it round its own middle. From the side it matches jarArt, so swapping to that can't be seen.
+const ROUND = Array.from({ length: 40 }, (_, i) => i / 40 * Math.PI * 2), CORNER_STEPS = Array.from({ length: 9 }, (_, i) => i / 8 * Math.PI / 2);
+// Rings down a round shape with rounded corners: [height, radius]
+const rings = (top, bottom, r, c) => [...CORNER_STEPS.map(a => [top + c - c * Math.cos(a), r - c + c * Math.sin(a)]), ...CORNER_STEPS.map(a => [bottom - c + c * Math.sin(a), r - c + c * Math.cos(a)])];
+const GLASS = rings(50, 340, 110, 48), EDGE = rings(47, 343, 113, 51), CAP = rings(8, 51, LID[2], 13);
+const path = points => 'M' + points.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L') + 'z';
+// The outer line round a set of points (convex hull)
+function outline(points) {
+  points.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const half = list => {
+    const out = [];
+    for (const p of list) {
+      while (out.length > 1) {
+        const [a, b] = out.slice(-2);
+        if ((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]) > 0) break;
+        out.pop();
+      }
+      out.push(p);
+    }
+    return out.slice(0, -1);
+  };
+  return path([...half(points), ...half([...points].reverse())]);
+}
+function solid(tilt, spin) {
+  const s = Math.sin(tilt), c = Math.cos(tilt), [mx, my, lidR, lidH] = LID, late = n => Math.max(0, 1 - (1 - s) * n);
+  // Where a point lands: x and z from the jar's middle (z towards us), y down the jar.
+  // Further away is smaller. That fades out as it tips, because jarArt has no depth.
+  const put = (x, y, z) => { const near = 1 / (1 - (z * s - (y - 8) * c) * c / 230); return [mx + x * near, my + ((y - my) * s + z * c) * near, near]; };
+  const around = (y, r) => ROUND.map(a => put(r * Math.sin(a), y, r * Math.cos(a)));
+  const shape = list => outline(list.flatMap(([y, r]) => around(y, r)));
+  // The lid stays at full size, so it joins up with the sun
+  const cap = outline(CAP.flatMap(([y, r]) => ROUND.map(a => [mx + r * Math.sin(a), my + (y - my) * s + r * Math.cos(a) * c])));
+  const squash = n => Math.max(.16, Math.abs(n));
+  const coins = SPOTS.map(p => {
+    const facing = spin + p.turn / 35 * Math.min(1, Math.abs(spin)); // each its own way while turning
+    const dx = p.x - mx, z = p.z * Math.cos(spin) - dx * Math.sin(spin), [x, y, near] = put(dx * Math.cos(spin) + p.z * Math.sin(spin), p.y, z);
+    return { z: z * c, svg: `<g transform="translate(${x} ${y}) scale(${near * squash(Math.cos(facing))} ${near * squash(s)})">${coin(p.k, 0, 0, p.r, p.turn)}</g>` };
+  }).sort((a, b) => a.z - b.z).map(p => p.svg).join('');
+  // The face is wrapped round the glass: it narrows at the side and never sticks out past it
+  const half = Math.asin(48 / 110), turned = Math.atan2(Math.sin(spin), Math.cos(spin)), edge = a => 110 * Math.sin(Math.max(-Math.PI / 2, Math.min(Math.PI / 2, a)));
+  const left = edge(turned - half), right = edge(turned + half), [fx, fy, near] = put((left + right) / 2, 102, 110 * Math.cos(turned));
+  const look = right - left > 4 && s > .75 ? `<g opacity="${Math.min(1, (s - .75) * 6)}" transform="translate(${fx} ${fy}) scale(${near * (right - left) / 96} ${near * s}) translate(-120 -102)">${face('rest')}</g>` : '';
+  // The nine ridges jarArt shows, the same on the back, and three on each side that only show while it turns
+  const ribs = [...Array.from({ length: 9 }, (_, i) => [Math.asin((i * 17 - 65.5) / lidR), .55]), ...[72, 90, 108].map(a => [a * Math.PI / 180, .55 * Math.min(1, Math.abs(c) * 3)])]
+    .flatMap(([a, o]) => [[a + spin, o], [a + spin + Math.PI, o]]).filter(([a]) => Math.cos(a) > .05).map(([a, o]) => {
+      const at = y => my + (y - my) * s + lidR * Math.cos(a) * c;
+      return `<path d="M${mx + lidR * Math.sin(a)} ${at(18.5)}V${at(40.5)}" stroke="var(--jar-lid-ridge)" stroke-width="5" stroke-linecap="round" opacity="${o}"/>`;
+    }).join('');
+  const glass = shape(GLASS);
+  return `<ellipse cx="120" cy="343" rx="102" ry="7" fill="var(--jar-outline)" opacity="${.22 * late(4)}"/>
+<path d="${glass}" fill="url(#gj)"/><path d="${path(around(336, 70))}" fill="none" stroke="var(--jar-outline)" stroke-width="2" opacity="${Math.min(.35, Math.abs(c))}"/>${coins}
+<path d="${glass}" fill="none" stroke="#fff" stroke-width="7"/><path d="${shape(EDGE)}" fill="none" stroke="var(--jar-outline)" stroke-width="3"/>
+<path d="M27 92V140" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity="${late(10)}"/>${look}
+<path d="${cap}" fill="url(#lj)"/>${ribs}<rect x="46" y="12" width="148" height="4" rx="2" fill="var(--jar-lid-shine)" opacity="${.8 * late(30)}"/>
+${c > .01 ? `<g transform="translate(${mx} ${my - lidH / 2 * s}) scale(1 ${c})">${lidTop(spin)}</g>` : ''}`;
+}
+
+const hill = `<path d="${HILL}" fill="var(--color-surface)"/>`;
+const view = (jarHtml, rest = '') => {
+  time = 'morning';
+  const clouds = cloud(-40, 70, 1) + cloud(352, 120, 1) + cloud(-58, 470, .9);
+  time = 'night';
+  const starry = stars();
+  time = 'morning';
+  return `<div class="phone" data-time="morning">${scene(clouds)}<div class="night" data-time="night">${scene(starry)}</div>${sunArt()}${scene(`<g class="hill">${hill}<path class="dark" d="${HILL}" fill="var(--color-text)" opacity="0"/></g>`)}${jarHtml}<svg class="scene turn" aria-hidden="true" viewBox="0 0 240 352" width="${JAR[2]}" height="${JAR[2] * 352 / 240}" style="left:${JAR[0]}px; top:${JAR[1]}px"></svg><span class="clock">8:10</span>${rest}</div>`;
+};
+
+function splash(play) {
+  pick('splash');
+  $('onboarding').innerHTML = view(
+    jarArt('j', JAR, { mood: 'happy', line: false, coins: SPLASH_COINS, label: 'Plink, a smiling jar with coins in it' }),
+    `<div class="welcome"><h2 class="big">Plink</h2><p class="soft">See what your daily buys really cost, and save by buying a little less.</p><button class="drop" data-go>Continue</button></div>`);
+  if (!play || calm()) return;
+
+  // 1. The sun comes up from behind the hill, and night turns to morning
+  const sun = q('.sun'), at = s => q('.sun ' + s);
+  from(sun, [{ opacity: 1 }, { opacity: 1 }], 0, 2300);
+  from(q('.rise'), [{ transform: 'translateY(375px)' }, { transform: 'none' }], 0, 1500, 'cubic-bezier(.4,.2,.3,1)');
+  from(q('.night'), [{ opacity: 1 }, { opacity: 0 }], 0, 1300, 'ease-in-out');
+  from(q('.dark'), [{ opacity: .6 }, { opacity: 0 }], 0, 1300, 'ease-in-out');
+  from(q('.clock'), [{ color: 'var(--color-surface)' }, { color: 'var(--color-text-on-sky)' }], 0, 1300, 'ease-in-out');
+  from(at('.glow'), [{ opacity: .55 }, { opacity: 0 }], 1200, 500);
+  // 2. It turns into the lid, seen from above, and spins
+  from(at('.teeth'), [{ transform: 'scale(.85)' }, { transform: 'none' }], 1350, 300, 'cubic-bezier(.3,1.8,.6,1)');
+  from(at('.disc'), [{ opacity: 1 }, { opacity: 0 }], 1350, 400);
+  // 3. Still turning, it tips to its side, and the jar that was hidden behind the lid comes into view
+  const TIP = 2300, END = 3950, jar = q('.jar'), turning = q('.turn');
+  const clock = from(jar, [{ opacity: 0 }, { opacity: 0 }], 0, END);
+  turning.animate([{ opacity: 1 }, { opacity: 1 }], { delay: TIP, duration: END - TIP });
+  const part = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
+  (function draw() {
+    if (!turning.isConnected || clock.playState === 'finished') return;
+    const t = +clock.currentTime, p = part(t, 1400, END), k = part(t, TIP, END);
+    const spin = -4 * Math.PI * (p < .5 ? 1 - 4 * p ** 3 : (2 - 2 * p) ** 3 / 2); // two turns, quickest halfway
+    // Tips a little too far, then settles
+    const tilt = Math.PI / 2 * (k < .72 ? .53 * (1 - Math.cos(k / .72 * Math.PI)) : 1 + .03 * (1 + Math.cos((k - .72) / .28 * Math.PI)));
+    if (t < TIP) at('.spin').setAttribute('transform', `rotate(${-spin * 180 / Math.PI})`);
+    else turning.innerHTML = solid(tilt, spin);
+    requestAnimationFrame(draw);
+  })();
+  // Its face is asleep, then wakes up laughing
+  const awake = jar.lastElementChild, asleep = svg('g', face('rest'));
+  asleep.setAttribute('opacity', 0);
+  jar.append(asleep);
+  from(awake, [{ opacity: 0 }, { opacity: 0 }], 0, 4100);
+  from(asleep, [{ opacity: 1 }, { opacity: 1 }], 0, 4100);
+  from(jar, [{ transform: 'none' }, { transform: 'translateY(-16px) rotate(-2deg)', offset: .4 }, { transform: 'none' }], 4100, 380, 'ease-in-out');
+  // 4. Then it makes room for the name, the line and the button
+  from(jar, [{ translate: '0 0' }, {}], 4250, 450);
+  from(q('.welcome'), [{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], 4250, 450);
+}
+const jarLid = () => q('.jar .lid');
+
+// ---- The questions ----
+const blank = () => [{ name: '', amounts: [], most: null, daily: 1 }];
+// `draft` is a price typed but not added yet
+let answers = blank(), draft = '', step = 'splash';
+const thing = () => answers.at(-1);
+const whole = (text, max) => /^\d+$/.test(text.trim()) && +text >= 1 && +text <= max ? +text : null;
+const MAX_PRICE = 9999, MAX_PRICES = 4, MAX_DAILY = 100;
+
+const asks = text => `${step === 'item' ? '' : `<p class="soft">${esc(thing().name)}</p>`}<h2 class="mid" id="ask" tabindex="-1">${text}</h2>`;
+const note = '<p class="note small soft" id="note" role="status"></p>';
+const BOX = 'type="text" autocomplete="off" spellcheck="false" aria-describedby="note"';
+// wrong() is what to say about a mistake, ok() is whether "Continue" can be pressed
+const STEPS = {
+  item: {
+    keys: ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'],
+    html: () => `${asks('What do you want me to watch for?')}<div class="box"><input ${BOX} data-name maxlength="24" aria-labelledby="ask" value="${esc(thing().name)}"></div>${note}`,
+    wrong: () => answers.slice(0, -1).some(t => t.name.toLowerCase() === thing().name.trim().toLowerCase()) ? 'I’m already watching that.' : '',
+    ok: () => thing().name.trim() !== '',
+  },
+  price: {
+    keys: ['123', '456', '789', '0'],
+    html: () => {
+      const { amounts } = thing();
+      return `${asks('What does one cost?')}<p class="small soft">You can add up to 4 different prices.</p>
+${amounts.length ? `<div class="chips">${amounts.map(n => `<button class="pill" data-remove="${n}" aria-label="Remove ${R.rupees(n)}">${R.rupees(n)} <span aria-hidden="true">×</span></button>`).join('')}</div>` : ''}
+${amounts.length < MAX_PRICES ? `<div class="add"><label class="box">₹<input ${BOX} data-price inputmode="numeric" aria-labelledby="ask" value="${esc(draft)}"></label><button class="pill" data-add>Add another price</button></div>` : ''}${note}`;
+    },
+    wrong: () => !draft.trim() || whole(draft, MAX_PRICE) ? '' : /^\d+$/.test(draft.trim()) ? `Use a price from ₹1 to ${R.rupees(MAX_PRICE)}.` : 'Use a whole number, like 20.',
+    ok: () => draft.trim() !== '' || thing().amounts.length > 0,
+  },
+  most: {
+    html: () => `${asks('Which one do you buy the most?')}<div class="choices" role="radiogroup" aria-labelledby="ask" style="--across:${thing().amounts.length === 3 ? 3 : 2}">${thing().amounts.map(n => `<label><input type="radio" name="most" value="${n}" ${n === thing().most ? 'checked' : ''}><span class="mid">${R.rupees(n)}</span></label>`).join('')}</div>`,
+    wrong: () => '',
+    ok: () => thing().most !== null,
+  },
+  daily: {
+    html: () => `${asks('How many a day?')}<div class="daily"><button class="pill" data-by="-1" aria-label="One fewer">−</button><input ${BOX} data-daily inputmode="numeric" maxlength="3" aria-labelledby="ask" value="${thing().daily}"><button class="pill" data-by="1" aria-label="One more">+</button></div>${note}`,
+    hint: 'Works for things you buy every day.',
+    wrong: () => { const { value } = q('[data-daily]'); return !value.trim() || whole(value, MAX_DAILY) ? '' : `Use a whole number from 1 to ${MAX_DAILY}.`; },
+    ok: () => q('[data-daily]').value.trim() !== '',
+  },
+  number: {
+    cta: 'Start saving',
+    html: () => {
+      const things = made(), one = things.length === 1, s = R.start(things), sums = things.map(t => R.startSpend(t, 0) * R.MONTH);
+      return `<h2 class="big" id="ask" tabindex="-1">${R.rupees(R.oldSpend(s, 0) * R.MONTH)}</h2>
+<p class="title">a month on ${one ? `${coinIcon(0, 24)}${esc(lower(things[0].name))}` : things.length === 2 ? 'both' : 'all three'}</p>
+${one ? '' : `<div class="lines total">${things.map((t, i) => `<div class="line" style="grid-template-columns:28px 1fr auto">${coinIcon(i, 28)}<p style="font-weight:700">${esc(t.name)}</p><p class="title">${R.rupees(sums[i])}</p></div>`).join('')}</div>`}
+<p class="soft"${one ? ' style="margin-top:var(--space-8)"' : ''}>${one ? `${things[0].daily} a day at ${R.rupees(R.mostPrice(things[0], 0))}. ` : ''}That’s ${R.rupees(R.oldSpend(s, 0) * R.YEAR)} a year.</p>`;
+    },
+    after: () => answers.length < R.MAX_THINGS ? '<button class="plain" data-another>Add another thing</button>' : '',
+    wrong: () => '',
+    ok: () => true,
+  },
+  // How it works: the jar explains, and asks for the two permissions where they make sense. Nothing real is asked.
+  how1: {
+    html: () => `<div class="bubble"><h2 class="title" id="ask" tabindex="-1">Every one you skip is saved.</h2></div><button class="demo" data-replay aria-label="Play it again">${demoHtml()}</button>`,
+    wrong: () => '',
+    ok: () => true,
+  },
+  how2: point('I watch your payments.', () => `I spot the ones for ${names()}. Everything stays on your phone.`, 'Allow'),
+  how3: point('I nudge you right after you buy.', () => 'So you think twice next time.', 'Allow notifications'),
+  how4: point('Every morning, I show you yesterday’s savings.', () => 'Come back to drop them in the jar.'),
+};
+function point(title, text, allow) {
+  return {
+    cta: allow,
+    html: () => `<h2 class="mid" id="ask" tabindex="-1">${title}</h2><p class="soft" style="margin-top:var(--space-8)">${esc(text())}</p>`,
+    after: () => allow ? '<button class="plain" data-skip>Not now</button>' : '',
+    wrong: () => '',
+    ok: () => true,
+  };
+}
+// "cold drink", "cold drink and chai", "cold drink, chai and KitKat"
+const names = () => answers.map(a => lower(a.name)).join(', ').replace(/, ([^,]*)$/, ' and $1');
+// The answers as rules.js knows them
+const made = () => answers.map(a => R.makeThing(a.name, a.amounts.map(amount => amount === a.most ? { amount, daily: a.daily } : { amount })));
+// "a month on cold drink", but "KitKat" and "ITC" stay as typed
+const lower = name => /^[A-Z][^A-Z]*$/.test(name) ? name.toLowerCase() : name;
+const coinIcon = (k, size) => `<svg class="coin" data-coin="${k}" aria-hidden="true" viewBox="-17 -17 34 34" width="${size}" height="${size}">${coin(k, 0, 0, 17)}</svg>`;
+
+// Say what's wrong, if anything, and whether "Continue" can be pressed
+// `quiet` when a step is just drawn: nothing has happened to react to
+function check(quiet) {
+  const now = STEPS[step], wrong = now.wrong(), line = q('#note'), words = wrong || now.hint || '', was = q('[data-next]').disabled;
+  if (line && line.textContent !== words) line.textContent = words;
+  q('.ask input:not([type=radio])')?.setAttribute('aria-invalid', !!wrong);
+  q('[data-next]').disabled = !!wrong || !now.ok();
+  if (q('[data-add]')) q('[data-add]').disabled = !!wrong || !draft.trim();
+  for (const b of $('onboarding').querySelectorAll('[data-by]')) b.setAttribute('aria-disabled', thing().daily === (b.dataset.by > 0 ? MAX_DAILY : 1));
+  // Curious at a mistake, never cross
+  q('.jar').style.rotate = wrong && !calm() ? '-6deg' : '';
+  if (wrong) lookAt(-2.5, 3);
+  if (!quiet && was && !q('[data-next]').disabled) squint();
+  holdCoin();
+}
+
+// ---- Point 1: the ones skipped become coins in the jar ----
+// The thing that costs most a month. Half of it is skipped, at least 1. At 1 a day, a week with one day skipped.
+function example() {
+  const k = answers.reduce((b, a, i) => a.daily * a.most > answers[b].daily * answers[b].most ? i : b, 0), a = answers[k], week = a.daily === 1;
+  // shortcut: at most 20 marks are drawn, so past 20 a day the marks are a sample of the count; wrap onto more lines if that matters
+  const marks = week ? 7 : Math.min(a.daily, 20), skip = week ? 1 : Math.floor(marks / 2);
+  return { k, a, week, marks, skip, count: week ? 7 : a.daily };
+}
+// Marks drawn like tally() in parts.js: fives crossed, as on paper. All start pale, as home's marks not used yet.
+function marksSvg(n) {
+  const h = 44, gap = h * .28;
+  let x = 6, out = '';
+  for (let i = 0; i < n; i++) {
+    const last = i % 5 === 4;
+    out += `<path data-mark="${i}" style="animation-delay:${300 + i * 70}ms" d="${last ? `M${x - gap * 4.5} ${h * .74}L${x - gap * .4} ${h * .26}` : `M${x + (i % 3 - 1)} 4L${x - (i % 2)} ${h - 4}`}"/>`;
+    x += last ? gap * .7 : gap;
+  }
+  return `<svg viewBox="0 0 ${x} ${h}" width="${x * 1.3}" height="${h * 1.3}" fill="none" stroke="var(--color-mark-left)" stroke-width="${h * .1}" stroke-linecap="round">${out}</svg>`;
+}
+function demoHtml() {
+  const e = example();
+  return `${marksSvg(e.marks)}<p class="small soft"><span data-left>${e.count}</span> ${esc(lower(e.a.name))} a ${e.week ? 'week' : 'day'}</p>`;
+}
+// Where the i-th of n coins rests in the jar, in the jar's own units, in rows along the bottom
+function spot(i, r, n) {
+  const per = Math.floor(190 / (r * 2.1)), row = Math.floor(i / per), across = Math.min(per, n - row * per);
+  return [120 + (i % per - (across - 1) / 2) * r * 2.1, 334 - r - row * r * 1.8];
+}
+let demoRun = 0;
+const wait = ms => new Promise(go => setTimeout(go, ms));
+function endDemo() {
+  demoRun++;
+  const g = q('.jar .demo-coins');
+  if (g) g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: calm() ? 1 : 300, fill: 'forwards' }).onfinish = () => g.remove();
+}
+// Pale marks draw in, the ones still bought fill in, and the rest fly into the jar as coins while the count goes down
+async function playDemo() {
+  const run = ++demoRun, e = example(), r = coinSize(e.a.most), jar = q('.jar'), kept = e.marks - e.skip;
+  q('.jar .demo-coins')?.remove();
+  q('.demo').innerHTML = demoHtml();
+  jar.querySelector('rect').insertAdjacentHTML('afterend', '<g class="demo-coins"></g>');
+  const coins = q('.jar .demo-coins'), marks = [...q('.demo').querySelectorAll('[data-mark]')], left = q('[data-left]');
+  const land = i => { const [x, y] = spot(i, r, e.skip); coins.insertAdjacentHTML('beforeend', coin(e.k, x, y, r, i * 40)); left.textContent = e.count - i - 1; left.classList.remove('bump'); left.offsetWidth; left.classList.add('bump'); };
+  if (calm()) {
+    marks.forEach((m, i) => { if (i < kept) m.style.stroke = INK; else m.style.opacity = 0; });
+    for (let i = 0; i < e.skip; i++) land(i);
+    return;
+  }
+  await wait(450 + marks.length * 70);
+  for (let i = 0; i < kept; i++) {
+    if (run !== demoRun) return;
+    marks[i].style.stroke = INK;
+    await wait(90);
+  }
+  await wait(300);
+  const open = 'translate(-70px,-16px) rotate(-20deg)';
+  if (run !== demoRun) return;
+  jarLid().animate([{ transform: 'none' }, { transform: open }], { duration: 200, fill: 'forwards' });
+  const sc = parseFloat(jar.style.width) / 240, jl = parseFloat(jar.style.left), jt = parseFloat(jar.style.top), d = 2 * r * sc, z = q('.phone').getBoundingClientRect().width / 430;
+  const at = (x, y, s = 1) => `translate(${x - d / 2}px, ${y - d / 2}px) scale(${s})`;
+  for (let i = 0; i < e.skip; i++) {
+    if (run !== demoRun) return;
+    const from = marks[kept + i], f = place(from), x0 = f.x + f.w / 2, y0 = f.y + from.getBoundingClientRect().height / 2 / z, [sx, sy] = spot(i, r, e.skip);
+    from.style.opacity = 0;
+    q('.phone').insertAdjacentHTML('beforeend', `<svg class="flyer" aria-hidden="true" viewBox="-17 -17 34 34" style="position:absolute; left:0; top:0; z-index:3; width:${d}px; height:${d}px">${coin(e.k, 0, 0, 17)}</svg>`);
+    const fly = q('.phone').lastElementChild;
+    fly.animate([
+      { transform: at(x0, y0, .2), easing: 'ease-out' },
+      { transform: at(x0, y0 - 70), offset: .3, easing: 'ease-in-out' },
+      { transform: at(jl + 120 * sc, jt - 10), offset: .7, easing: 'cubic-bezier(.45,0,.75,1)' },
+      { transform: at(jl + sx * sc, jt + sy * sc) },
+    ], { duration: 900, fill: 'forwards' }).onfinish = () => {
+      fly.remove();
+      if (run !== demoRun) return;
+      land(i);
+      squint();
+      bounce(5, 220);
+    };
+    await wait(i < e.skip - 1 ? 380 : 950);
+  }
+  if (run !== demoRun) return;
+  jarLid().animate([{ transform: open }, { transform: 'none' }], { duration: 250, fill: 'forwards' });
+}
+
+// ---- The jar while it asks ----
+const LINE = `fill="none" stroke="${INK}" stroke-width="4.5" stroke-linecap="round"`;
+// face('wait') from parts.js, with eyes that can look around, blink and squint, and close to rest
+const askFace = () => `<g class="face" transform="translate(120 102) scale(1.45)"><g fill="var(--jar-cheek)"><ellipse cx="-33" cy="13" rx="7" ry="5"/><ellipse cx="33" cy="13" rx="7" ry="5"/></g>
+<g class="open"><g class="look"><g fill="${INK}"><circle cx="-17" cy="2" r="6.5"/><circle cx="17" cy="2" r="6.5"/></g><g fill="#fff"><circle cx="-14.5" cy="3" r="2"/><circle cx="19.5" cy="3" r="2"/></g></g></g>
+<path class="glad" d="M-26 4q9-12 18 0M8 4q9-12 18 0" ${LINE} opacity="0"/><path class="shut" d="M-26 0q9 9 18 0M8 0q9 9 18 0" ${LINE}/><path d="M-8 15q8 7 16 0" ${LINE}/></g>`;
+// The thing's coin, held up above the lid
+const HELD = '<g class="held" transform="translate(120 -30)" aria-hidden="true"><g class="float"><g class="grow" style="transform:scale(0)"></g></g></g>';
+// Bigger for dearer, in the jar's own units: 14 with no price, 18 at ₹20, 28 at ₹9,999
+const coinSize = price => 14 + 14 * Math.log10(price || 1) / 4;
+function holdCoin() {
+  const t = thing(), grow = q('.held .grow'), k = answers.length - 1;
+  if (!grow) return;
+  if (grow.dataset.k != k) { grow.dataset.k = k; grow.innerHTML = coin(k, 0, 0, 17); grow.getBoundingClientRect(); }
+  const typed = step === 'price' ? whole(draft, MAX_PRICE) : null;
+  const price = ['most', 'daily'].includes(step) && t.most || Math.max(0, typed, ...t.amounts);
+  grow.style.transform = `scale(${t.name.trim() && ['item', 'price', 'most', 'daily'].includes(step) ? coinSize(price) / 17 : 0})`;
+}
+// x and y a few steps either way, in the face's own units
+const lookAt = (x, y) => { const look = q('.face .look'); if (look) look.style.transform = `translate(${x}px, ${y}px)`; };
+function squint() {
+  for (const [sel, o] of [['.open', 0], ['.glad', 1]]) q('.face ' + sel)?.animate([{ opacity: o }, { opacity: o }], { duration: 600 });
+}
+const bounce = (up, ms) => { if (!calm()) q('.jar').animate([{ translate: '0 0' }, { translate: `0 -${up}px`, offset: .4 }, { translate: '0 0' }], { duration: ms, easing: 'ease-in-out' }); };
+function blinks(jar) {
+  setTimeout(() => {
+    if (!jar.isConnected) return;
+    if (!calm()) jar.querySelector('.open').animate([{ transform: 'none' }, { transform: 'scaleY(.1)' }, { transform: 'none' }], { duration: 160 });
+    blinks(jar);
+  }, 3000 + Math.random() * 2000);
+}
+
+// Where something is, in the phone's own pixels
+function place(el) {
+  const home = q('.phone').getBoundingClientRect(), r = el.getBoundingClientRect(), z = home.width / 430;
+  return { x: (r.left - home.left) / z, y: (r.top - home.top) / z, w: r.width / z };
+}
+const pick = to => { step = to; document.querySelector(`[name=step][value=${to === 'item' ? 'empty' : to}]`).checked = true; document.querySelector('[data-end]').textContent = ''; };
+const say = text => { q('.say').textContent = text; };
+
+// Shows a step, or the same one again after its prices changed. The jar, sheet and keyboard are drawn once and then only move.
+function go(to, focus = true) {
+  if (to !== 'how1' && q('.ask')) endDemo();
+  const was = place(q('.jar')), first = !q('.ask'), top = first ? 932 : place(q('.ask')).y, same = !first && to === step;
+  // On the number the coin held up flies down beside its name
+  const grow = q('.held .grow'), held = to === 'number' && !same && !calm() && grow?.getBoundingClientRect().width > 1 ? place(grow) : null;
+  if (grow && to === 'number') grow.style.transition = 'none';
+  if (first) $('onboarding').innerHTML = view(jarArt('j', JAR, { mood: 'wait', line: false, label: 'Plink, an empty jar with its eyes open' }).replace(face('wait'), HELD + askFace()),
+    `<button class="more back" data-back aria-label="Back"><svg viewBox="0 0 20 20" width="20" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4L6 10l6 6"/></svg></button><div class="sheet ask"></div><div class="keys" aria-hidden="true"></div><p class="say" role="status"></p>`);
+  pick(to);
+  const now = STEPS[to], sheet = q('.ask'), jar = q('.jar'), keys = q('.keys'), wasUp = keys.classList.contains('up');
+  sheet.classList.toggle('typing', !!now.keys);
+  sheet.innerHTML = `${now.html()}<button class="drop" data-next>${now.cta ?? 'Continue'}</button>${now.after?.() ?? ''}`;
+  if (now.keys) keys.innerHTML = now.keys.map(row => `<div class="${to === 'price' ? 'wide' : ''}">${[...row].map(k => `<i>${k}</i>`).join('')}</div>`).join('') + (to === 'item' ? '<div><i class="space"></i></div>' : '');
+  keys.classList.toggle('up', !!now.keys);
+  if (first) blinks(jar);
+  lookAt(0, 3);
+  q('.face').classList.toggle('resting', to === 'number');
+  check(true);
+  if (grow) { grow.getBoundingClientRect(); grow.style.transition = ''; }
+  // A number too long for one line gets smaller
+  const big = q('.ask .big');
+  for (let size = 72; big && big.scrollWidth > big.clientWidth && size > 32;) big.style.fontSize = (size -= 4) + 'px';
+
+  // The jar stands 5 above the sheet, as at home, as big as fits with its coin held up above it
+  const y = 932 - sheet.offsetHeight, w = Math.min(326, (y - 25) * 240 / 401), x = (430 - w) / 2, jarTop = y - 5 - w * 343 / 240;
+  Object.assign(jar.style, { left: x + 'px', top: jarTop + 'px', width: w + 'px', height: w * 352 / 240 + 'px' });
+  const target = held && q(`.ask [data-coin="${answers.length - 1}"]`);
+  if (target) {
+    const end = place(target), fly = target.cloneNode(true);
+    Object.assign(fly.style, { position: 'absolute', left: end.x + 'px', top: end.y + 'px', zIndex: 3, margin: 0 });
+    q('.phone').append(fly);
+    target.style.visibility = 'hidden';
+    fly.animate([{ transformOrigin: '0 0', transform: `translate(${held.x - end.x}px, ${held.y - end.y}px) scale(${held.w / end.w})` }, { transformOrigin: '0 0', transform: 'none' }], { duration: 650, easing: 'cubic-bezier(.3,.7,.4,1)' })
+      .onfinish = () => { fly.remove(); target.style.visibility = ''; };
+  }
+  if (!calm()) {
+    const glide = (el, frames) => from(el, frames, 0, 350);
+    glide(jar, [{ transformOrigin: '0 0', transform: `translate(${was.x - x}px, ${was.y - jarTop}px) scale(${was.w / w})` }, { transformOrigin: '0 0', transform: 'none' }]);
+    // A sheet that was taller starts higher up, with the gap under it filled
+    const gap = `0 ${Math.max(0, y - top)}px 0 var(--color-surface)`;
+    glide(sheet, [{ transform: `translateY(${top - y}px)`, boxShadow: gap }, { transform: 'none', boxShadow: gap }]);
+    if (wasUp !== !!now.keys) glide(keys, [{ transform: wasUp ? 'none' : 'translateY(100%)' }, {}]);
+    if (first) glide(q('.hill'), [{ opacity: 1 }, {}]);
+    if (!same) for (const el of sheet.children) glide(el, [{ opacity: 0 }, {}]);
+  }
+  // Boxes are named after the question, so either way it is read out
+  if (focus) (now.keys && q('.ask input') || q(same ? '[data-next]' : '#ask')).focus({ preventScroll: true });
+  if (to === 'how1') playDemo();
+}
+
+function addPrice() {
+  const t = thing(), n = whole(draft, MAX_PRICE);
+  if (!n) return;
+  if (!t.amounts.includes(n)) {
+    if (t.amounts.length === 1) t.most = null; // with one price nobody was asked
+    t.amounts = [...t.amounts, n].sort((a, b) => a - b);
+  }
+  draft = '';
+}
+function next() {
+  if (q('[data-next]').disabled) return;
+  const t = thing();
+  bounce(16, 380);
+  if (step === 'item') { t.name = t.name.trim(); go('price'); }
+  else if (step === 'price') {
+    addPrice();
+    if (t.amounts.length === 1) t.most = t.amounts[0];
+    go(t.amounts.length > 1 ? 'most' : 'daily');
+  }
+  else if (step === 'most') go('daily');
+  else if (step === 'daily') go('number');
+  else if (step === 'number') go('how1');
+  else if (step !== 'how4') { if (STEPS[step].cta) squint(); go('how' + (+step[3] + 1)); }
+  // shortcut: the flow ends here, go home once it is built (Task 5 in onboarding-plan.md)
+  else document.querySelector('[data-end]').textContent = 'That’s as far as it goes for now. Home comes next.';
+}
+// "Not now": the jar tilts its head for a moment, never sad, and moves on
+function skip() {
+  if (!calm()) q('.jar').animate([{ rotate: '0deg' }, { rotate: '-6deg', offset: .3 }, { rotate: '-6deg', offset: .7 }, { rotate: '0deg' }], { duration: 500 });
+  go('how' + (+step[3] + 1));
+}
+function back() {
+  if (step === 'item' && answers.length > 1) { answers.pop(); draft = ''; go('number'); } // the first question for another thing
+  else if (step === 'item') splash(false);
+  else if (step === 'number') go('daily');
+  else if (step === 'how1') go('number');
+  else if (step.startsWith('how')) go('how' + (step[3] - 1));
+  else go(step === 'price' ? 'item' : step === 'daily' && thing().amounts.length > 1 ? 'most' : 'price');
+}
+
+// The coins hop out through the top, the highest first, and off both sides
+async function leave() {
+  const coins = [...document.querySelectorAll('.hop')].sort((a, b) => a.dataset.y - b.dataset.y);
+  const end = 180 + coins.length * 65 + 800, mine = q('.phone');
+  q('.welcome').inert = true;
+  q('.welcome').animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' });
+  if (calm()) await Promise.all(coins.map(c => c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: 'forwards' }).finished));
+  else {
+    const open = 'translate(-70px,-16px) rotate(-20deg)';
+    jarLid().animate([{ transform: 'none' }, { transform: open, offset: 180 / end }, { transform: open, offset: 1 - 250 / end }, { transform: 'none' }], { duration: end, easing: 'linear', fill: 'forwards' });
+    await Promise.all(coins.map((c, i) => {
+      const x = +c.dataset.x, y = +c.dataset.y, side = i % 2 ? 1 : -1, up = -70 - i % 3 * 22 - y, mouth = 120 + side * 18 - x;
+      return c.animate([
+        { transform: 'none', easing: 'cubic-bezier(.2,.6,.5,1)' },
+        { transform: `translate(${mouth}px, ${up}px)`, offset: .48, easing: 'cubic-bezier(.4,0,.8,.6)' },
+        { transform: `translate(${mouth + side * 230}px, ${up + 190}px)` },
+      ], { delay: 180 + i * 65, duration: 800, fill: 'forwards' }).finished;
+    }));
+  }
+  if (mine.isConnected) go('item');
+}
+
+// shortcut: .835 is a real phone's size on a 13-inch MacBook at 1440 x 900, change it for another display
+function fit() { $('onboarding').style.setProperty('--z', Math.max(.5, Math.min(.835, (innerHeight - $('onboarding').offsetTop - 16) / 932))); }
+addEventListener('resize', fit);
+
+function startOver() { answers = blank(); draft = ''; splash(true); }
+// Picking a step beside the phone fills in an example
+function jump(to) {
+  if (to === 'splash') return startOver();
+  answers = [{ name: 'Cold drink', amounts: [10, 15, 20, 40], most: 20, daily: 2 }];
+  draft = to === 'price' ? String(answers[0].amounts.pop()) : '';
+  go(to === 'empty' ? 'item' : to, false);
+}
+document.addEventListener('change', e => {
+  if (e.target.name === 'step') jump(document.querySelector('[name=step]:checked').value);
+  else if (e.target.name === 'most') {
+    thing().most = +e.target.value;
+    check();
+    const { x } = place(e.target.closest('label'));
+    lookAt((x + 75 - 215) / 60, 3);
+    squint();
+  }
+});
+document.addEventListener('input', e => {
+  const { dataset, value } = e.target;
+  if ('name' in dataset) thing().name = value;
+  else if ('price' in dataset) draft = value;
+  else if ('daily' in dataset) thing().daily = whole(value, MAX_DAILY) ?? thing().daily;
+  else return;
+  // Eyes follow the text along the box
+  lookAt(-3 + 6 * Math.min(1, value.length / ('name' in dataset ? 16 : 4)), 3);
+  check();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.repeat && !e.isComposing && e.target.matches('.ask input, #ask')) { e.preventDefault(); next(); }
+});
+// Tapping the picture of a keyboard keeps you in the box
+document.addEventListener('mousedown', e => { if (e.target.closest('.keys')) e.preventDefault(); });
+document.addEventListener('click', e => {
+  const on = name => e.target.closest(`[data-${name}]`), t = thing();
+  if (on('again')) startOver();
+  else if (q('.welcome') && e.target.closest('#onboarding') && running().length) { if (!q('.welcome').inert) running().forEach(a => a.finish()); } // a tap skips the splash, not the coins leaving
+  else if (on('go')) leave();
+  else if (on('next')) { if (e.detail < 2) next(); } // a double tap would answer the next question too
+  else if (on('back')) { if (e.detail < 2) back(); }
+  else if (on('skip')) { if (e.detail < 2) skip(); }
+  else if (on('replay')) playDemo();
+  else if (on('another')) { answers.push(blank()[0]); draft = ''; go('item'); }
+  else if (on('add')) { const n = draft.trim(); addPrice(); go('price'); squint(); say(`₹${n} added`); }
+  else if (on('remove')) {
+    const n = +on('remove').dataset.remove;
+    t.amounts = t.amounts.filter(a => a !== n);
+    if (t.most === n) t.most = null;
+    go('price');
+    say(`${R.rupees(n)} removed`);
+  }
+  else if (on('by')) {
+    t.daily = Math.max(1, Math.min(MAX_DAILY, t.daily + +on('by').dataset.by));
+    q('[data-daily]').value = t.daily;
+    check();
+    bounce(5, 220);
+    say(`${t.daily} a day`);
+  }
+});
+fit();
+splash(true);
+</script>
+</body>
+</html>

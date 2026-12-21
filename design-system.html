@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plink: design system</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="design-system.css">
+<style>
+/* Only the layout of this page. Everything on show comes from design-system.css and parts.js. */
+html { scroll-behavior:smooth; scroll-padding-top:24px; }
+body { display:grid; grid-template-columns:200px minmax(0,1fr); gap:56px; max-width:1240px; margin:0 auto; padding:40px 32px 96px; }
+nav { position:sticky; top:40px; align-self:start; display:grid; gap:4px; }
+nav a { padding:9px 16px 5px; border-radius:var(--radius-22); color:inherit; text-decoration:none; }
+nav a:hover { background:var(--color-surface); }
+a:focus-visible { outline:3px solid var(--color-text); outline-offset:3px; }
+section { margin-bottom:80px; }
+h1 { font:800 48px/52px var(--font); }
+h2 { font:var(--type-count); margin-bottom:8px; }
+h3 { font:var(--type-title); margin:32px 0 12px; }
+.intro { max-width:62ch; color:var(--color-text-soft); }
+code { font:14px/1.4 ui-monospace,Menlo,monospace; overflow-wrap:anywhere; }
+.grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:24px; }
+.demo { padding:28px; border-radius:var(--card-radius); background:var(--color-surface); }
+.swatch i { display:block; height:80px; margin-bottom:10px; border-radius:20px; box-shadow:inset 0 0 0 1px #4A22331F; }
+.swatch p, .part p { line-height:1.4; }
+.skies { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
+.skies div { display:flex; flex-direction:column; justify-content:space-between; height:170px; padding:20px 22px; border-radius:var(--card-radius); background:linear-gradient(var(--sky-top),var(--sky-bottom)); color:var(--color-text-on-sky); }
+.wide { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; text-align:left; }
+th { color:var(--color-text-soft); font-weight:700; }
+th, td { padding:12px 16px 12px 0; border-bottom:1px solid var(--color-action-soft); vertical-align:middle; }
+td code { white-space:nowrap; }
+td i { display:block; background:var(--color-action-soft); }
+.part { display:grid; grid-template-columns:minmax(0,430px) minmax(0,1fr); gap:32px; align-items:center; margin-top:24px; }
+.part h3 { margin:0 0 6px; }
+.part p + p { margin-top:8px; }
+/* Parts that sit on the phone's edges, put back in the flow */
+.demo .toast, .demo .more { position:relative; inset:auto; }
+.demo .more { background:#FFFFFFB3; }
+.moods { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr)); gap:24px; }
+.moods figure, .screens figure { margin:0; }
+.moods .stage { display:grid; place-items:center; height:330px; padding-top:20px; margin-bottom:12px; border-radius:var(--card-radius); background:linear-gradient(var(--sky-top),var(--sky-bottom)); overflow:hidden; }
+.coins { display:flex; flex-wrap:wrap; gap:32px; align-items:end; }
+.screens { display:flex; flex-wrap:wrap; gap:32px; }
+.mini { position:relative; width:258px; height:559px; margin-bottom:12px; }
+.mini > div { width:var(--phone-width); height:var(--phone-height); transform:scale(.6); transform-origin:0 0; }
+ul { margin:0; padding-left:20px; }
+li { margin-bottom:8px; }
+@media (max-width:860px) {
+  body { display:block; padding:24px 20px 64px; }
+  nav { position:static; display:flex; flex-wrap:wrap; margin-bottom:40px; }
+  .part { grid-template-columns:1fr; gap:16px; }
+  .skies { grid-template-columns:1fr; }
+}
+@media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
+.demo .saved p { margin:0; }
+</style>
+</head>
+<body>
+<nav aria-label="Sections">
+  <a href="#colour">Colour</a><a href="#text">Text</a><a href="#space">Space and corners</a><a href="#parts">Parts</a><a href="#jar">Jar and coins</a><a href="#motion">Motion</a><a href="#screens">Screens</a><a href="#words">Words</a><a href="#missing">Not designed yet</a>
+</nav>
+<main>
+<section>
+  <h1>Plink design system</h1>
+  <p class="intro" style="margin:12px 0 24px">Made from the home screen and yesterday’s recap. The examples here are the real parts, so when a part changes, this page changes too.</p>
+  <ul>
+    <li><b>Calm at rest, playful when coins drop.</b> Only the jar and its coins get bouncy.</li>
+    <li><b>Facts, not scolding.</b> No red for “over”, no sad jar, no targets.</li>
+    <li><b>One main thing per screen.</b> At home it’s the jar, then the money saved.</li>
+    <li><b>Readable first.</b> Text stands out from its background by at least 4.5 to 1.</li>
+  </ul>
+</section>
+
+<section id="colour">
+  <h2>Colour</h2>
+  <p class="intro">Pick a colour by its job, not its looks. The number is how well text reads on it, or how well it reads as text.</p>
+  <h3>Main colours</h3><div class="grid" id="roles"></div>
+  <h3>Skies</h3><p class="intro" style="margin-bottom:16px">The sky follows the time of day. Text on the night sky turns cream.</p><div class="skies" id="skies"></div>
+</section>
+
+<section id="text">
+  <h2>Text</h2>
+  <p class="intro">One font, Grandstander, in four sizes. In running text, use bold to make something stand out rather than adding a size.</p>
+  <div class="wide" style="margin-top:16px"><table><thead><tr><th>Looks like</th><th>Size</th><th>Weight</th><th>Use for</th><th>Name</th></tr></thead><tbody id="type"></tbody></table></div>
+</section>
+
+<section id="space">
+  <h2>Space and corners</h2>
+  <p class="intro">Corners get rounder as things get bigger. A few parts use in-between gaps, such as 6 or 10, to fit a full screen.</p>
+  <h3>Space</h3><div class="wide"><table><tbody id="spaces"></tbody></table></div>
+  <h3>Corners</h3><div class="wide"><table><tbody id="corners"></tbody></table></div>
+</section>
+
+<section id="parts">
+  <h2>Parts</h2>
+  <p class="intro">Press the buttons to see them move. Use the Tab key to see the outline that keyboard users get.</p>
+  <div id="partlist"></div>
+</section>
+
+<section id="jar">
+  <h2>Jar and coins</h2>
+  <p class="intro">The jar is the app’s character. It reacts to saving, never to spending, and it is never sad. Coins stop at the dotted line, so the face stays clear.</p>
+  <h3>Four moods</h3><div class="moods" id="moods"></div>
+  <h3>Coins</h3>
+  <p class="intro" style="margin-bottom:16px">Each thing gets a coin in the order it was added. They carry plain shapes, so the jar stays private. In the jar, a dearer thing gets a bigger coin.</p>
+  <div class="demo coins" id="coins"></div>
+  <h3>Tally marks</h3>
+  <p class="intro" style="margin-bottom:16px">Dark marks are today. Pale ones run on to the usual.</p>
+  <div class="demo coins" id="tallies"></div>
+</section>
+
+<section id="motion">
+  <h2>Motion</h2>
+  <p class="intro">Short and soft, except for the coins. If someone has asked their device for less motion, only the button press stays.</p>
+  <div class="wide" style="margin:16px 0 24px"><table><thead><tr><th>What</th><th>How</th><th>Time</th></tr></thead><tbody>
+    <tr><td>Coin drop</td><td>Each coin speeds up as it falls, then bounces once. The next starts 0.09 seconds later.</td><td>0.62 s, then 0.28 s</td></tr>
+    <tr><td>Recap</td><td>Slides up from the bottom while the screen behind dims</td><td>0.35 s</td></tr>
+    <tr><td>Pop-up message</td><td>Slides down from the top, and leaves after 5 seconds</td><td>0.3 s</td></tr>
+    <tr><td>Jar moving to the middle</td><td>Slides and grows from where it was</td><td>0.35 s</td></tr>
+    <tr><td>Main button</td><td>Sinks 4 when pressed</td><td>Instant</td></tr>
+  </tbody></table></div>
+  <button class="pill" id="play">Play the coin drop</button>
+  <div class="moods" style="margin-top:24px"><div class="stage" id="dropstage" data-time="morning"></div></div>
+</section>
+
+<section id="screens">
+  <h2>Screens</h2>
+  <p class="intro" style="margin-bottom:24px">The parts put together, on an iPhone 15 Pro Max (430 × 932). Try them for real in <a href="home.html" style="color:inherit">the home screen</a>.</p>
+  <div class="screens" id="screenlist"></div>
+</section>
+
+<section id="words">
+  <h2>Words</h2>
+  <div class="wide"><table><thead><tr><th>Write</th><th>Not</th><th>Why</th></tr></thead><tbody>
+    <tr><td>₹1,125</td><td>Rs 1125</td><td>₹ sign, no space, with commas</td></tr>
+    <tr><td>2 over your usual.</td><td>You went over your limit!</td><td>State the fact. Nobody set a limit.</td></tr>
+    <tr><td>Your usual is 7.</td><td>Your target is 7.</td><td>“Usual” is the last 7 days. Today’s count uses it.</td></tr>
+    <tr><td>Money you didn’t spend.</td><td>Money earned</td><td>No real money moves</td></tr>
+  </tbody></table></div>
+</section>
+
+<section id="missing">
+  <h2>Not designed yet</h2>
+  <p class="intro" style="margin-bottom:12px">No screen has needed these so far. Design each one with the first screen that does, then add it here.</p>
+  <ul><li>Text boxes and number pickers, for setup</li><li>Buttons that can’t be pressed yet</li><li>Mistakes and error messages</li><li>Lists longer than three things</li></ul>
+</section>
+</main>
+
+<script src="rules.js"></script>
+<script src="parts.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const css = (name, el = document.documentElement) => getComputedStyle(el).getPropertyValue(name).trim().toUpperCase();
+
+// ---- Colour ----
+const light = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(c => c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4).reduce((t, c, i) => t + c * [.2126, .7152, .0722][i], 0);
+function contrast(a, b) {
+  const [hi, lo] = [light(a), light(b)].sort((x, y) => y - x), n = (hi + .05) / (lo + .05);
+  console.assert(n >= 4.5, `${a} on ${b} is hard to read: ${n.toFixed(1)}`);
+  return `${n.toFixed(1)} to 1`;
+}
+const on = (a, b) => contrast(css(a), css(b));
+$('roles').innerHTML = [
+  ['--color-text', 'Text', 'All main text, and the face', '--color-surface'],
+  ['--color-text-soft', 'Softer text', 'Details beside main text', '--color-surface'],
+  ['--color-action', 'Main button', 'The one main action', '--color-text-on-action'],
+  ['--color-action-edge', 'Button edge', 'Under the main button, and behind its amount', '--color-text-on-action'],
+  ['--color-action-soft', 'Small button', 'Every other button', '--color-text'],
+  ['--color-surface', 'Cream', 'The sheet below the sky', '--color-text'],
+  ['--color-card', 'Card', 'Cards and pop-up messages', '--color-text'],
+  ['--color-mark-left', 'Pale mark', 'Tally marks not used yet. Never for text.'],
+].map(([name, title, use, pair]) => `<div class="swatch"><i style="background:var(${name})"></i><p><b>${title}</b> ${css(name)}</p><p class="soft">${use}${pair ? `. ${on(name, pair)}` : ''}</p><code>${name}</code></div>`).join('');
+$('skies').innerHTML = ['morning', 'afternoon', 'night'].map(t => `<div data-time="${t}"><p class="title">${t[0].toUpperCase() + t.slice(1)}</p><p></p></div>`).join('');
+for (const el of $('skies').children) {
+  const [a, b] = [css('--sky-top', el), css('--sky-bottom', el)], text = t => css(t ? '--color-surface' : '--color-text');
+  const night = el.dataset.time === 'night';
+  contrast(text(night), a); contrast(text(night), b);
+  el.lastChild.textContent = `${a} to ${b}`;
+}
+
+// ---- Text, space, corners ----
+$('type').innerHTML = [
+  ['big', '₹1,125', 'The one big amount on a screen', '--type-amount'],
+  ['mid', '5', 'Counts', '--type-count'],
+  ['title', 'Drop it in', 'Main button, short headings, amounts in a list', '--type-title'],
+  ['', 'Your usual is 7.', 'Everything else. Bold for names and buttons.', '--type-text'],
+].map(([c, text, use, name]) => `<tr><td><span class="${c}" style="white-space:nowrap">${text}</span></td><td class="size"></td><td class="weight"></td><td>${use}</td><td><code>${name}</code></td></tr>`).join('');
+for (const row of $('type').rows) {
+  const look = getComputedStyle(row.querySelector('span'));
+  row.querySelector('.size').textContent = parseFloat(look.fontSize);
+  row.querySelector('.weight').textContent = look.fontWeight === '500' ? '500 or 700' : look.fontWeight;
+}
+const rows = (list, draw) => list.map(([name, use]) => `<tr><td style="width:120px">${draw(name)}</td><td>${parseFloat(css(name))}</td><td>${use}</td><td><code>${name}</code></td></tr>`).join('');
+$('spaces').innerHTML = rows([['--space-8', 'Between a coin and its words, or small buttons'], ['--space-12', 'Between two texts on one line'], ['--space-16', 'Inside cards, and between groups in the recap'], ['--space-24', 'Top of a sheet'], ['--space-28', 'Screen edge to content']], n => `<i style="width:var(${n});height:24px"></i>`);
+$('corners').innerHTML = rows([['--radius-16', 'The amount inside the main button'], ['--radius-22', 'Small buttons'], ['--radius-32', 'Cards, main button, pop-up messages'], ['--radius-40', 'Top of a sheet'], ['--radius-55', 'The phone']], n => `<i style="width:110px;height:110px;border-radius:var(${n})"></i>`);
+
+// ---- Parts ----
+time = 'afternoon'; s = example(time, 3);
+const part = (title, text, inner, name, style = '') => `<div class="part"><div class="demo" style="${style}">${inner}</div><div><h3>${title}</h3>${text.map(t => `<p>${t}</p>`).join('')}<p><code>${name}</code></p></div></div>`;
+const list = [];
+list.push(part('Big amount', ['The money saved. One per screen.'], `${hero()}<div class="split"><p class="title">saved so far</p></div>`, '.big .split .title .soft'));
+list.push(part('Card with counts', ['One line for each thing: its coin, today’s count, the usual and tally marks. Up to three lines.', 'Tapping a line opens today’s list.'], counts(), '.lines .line .count'));
+list.push(part('Small buttons', ['For everything except the main action. 44 tall. For paying cash, show only the thing’s coin.'], `<div class="cash">${cashRow()}</div>`, '.pill'));
+toast = { text: R.nudge(s, s.things[0]), ids: [1] };
+list.push(part('Pop-up message', ['Confirms something that just happened, at the top of the screen. Add “Undo” if it can be undone. Goes after 5 seconds.'], message(), '.toast'));
+toast = null;
+list.push(part('More button', ['Top right, on the sky. See-through white, 44 across.'], moreButton(), '.more', 'background:linear-gradient(var(--sky-top),var(--sky-bottom))'));
+time = 'morning'; s = example(time, 1);
+list.unshift(part('Main button', ['One per screen. 64 tall and full width, with a darker edge that makes it look pressable.', 'If it moves money, show the amount on it, unless the amount is already right above.'], dropButton(), '.drop'));
+list.splice(2, 0, part('Big coins', ['Yesterday’s coins in the recap, when one thing is watched. With more, use a card with a line for each.', 'They fly up into the jar when dropped. They shrink to fit: one row for up to five, more rows after that.'], bigCoins(), '.held'));
+time = 'morning'; s = example(time, 3);
+list.splice(3, 0, part('Card with coins', ['What each thing’s coins came to, in the recap with two or three things. No sums or small text.'], savedCard(), '.lines .line .saved'));
+$('partlist').innerHTML = list.join('');
+
+// ---- Jar ----
+const still = (title, text, at) => `<figure><div class="stage" data-time="${at}" inert>${jar('j', pile(), [0, 0, 190], [1], 2)}</div><figcaption><p><b>${title}</b></p><p class="soft">${text}</p></figcaption></figure>`;
+const moods = [];
+s = example('afternoon', 1); moods.push(still('Resting', 'Most of the day', 'afternoon'));
+s = example('morning', 1); moods.push(still('Coins waiting', 'Looks at yesterday’s coins until they’re dropped in', 'morning'));
+falling = R.waitingCoins(s).length; R.dropIn(s); moods.push(still('Dropping in', 'Lid off, laughing', 'morning')); falling = 0;
+s.jar.size = R.jarAmount(s); moods.push(still('Full', 'Coins reach the dotted line and the lid lifts', 'afternoon'));
+$('moods').innerHTML = moods.join('');
+
+s = example('afternoon', 3);
+$('coins').innerHTML = ['First: plum, bar', 'Second: yellow, square', 'Third: teal, drop'].map((t, i) => `<div>${keyCoin(s.things[i], 56)}<p style="margin-top:10px">${t}</p></div>`).join('');
+s = example('afternoon', 1); const under = tally(s.things[0], 32);
+s = example('night', 1);
+$('tallies').innerHTML = `<div>${under}<p style="margin-top:10px">5 today, usual 7</p></div><div>${tally(s.things[0], 32)}<p style="margin-top:10px">9 today, 2 over</p></div>`;
+
+// ---- Motion ----
+function play(drop) {
+  s = example('morning', 1);
+  if (drop) { falling = R.waitingCoins(s).length; R.dropIn(s); }
+  $('dropstage').innerHTML = jar('j', pile(), [0, 0, 190], [1], 2);
+  falling = 0;
+}
+play(false);
+$('play').addEventListener('click', () => play(true));
+
+// ---- Screens ----
+$('screenlist').innerHTML = [['morning', 1, 'Morning, yesterday’s recap', true], ['afternoon', 1, 'Afternoon, one thing'], ['night', 3, 'Night, three things']].map(([at, n, title, withRecap = false]) => {
+  time = at; s = example(at, n); recap = withRecap;
+  return `<figure><div class="mini" inert><div>${phone()}</div></div><figcaption><b>${title}</b></figcaption></figure>`;
+}).join('');
+</script>
+</body>
+</html>

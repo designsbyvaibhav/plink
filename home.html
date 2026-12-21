@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plink: home screen</title>
+<meta name="claude:search" content="Clickable phone prototype of the Plink home screen, with a panel of its versions on the left. Click a version to watch what changed in it. Switch the time of day and number of things watched, log a cash purchase, and drop yesterday’s coins into a savings jar with a face.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="design-system.css">
+</head>
+<body>
+<script src="versions.js"></script>
+<script>
+// Oldest first. The last one is home-screen.html itself, the others are in versions/home/.
+// `state` is what to pick in the screen's own controls so the change can be seen.
+showVersions('home', [
+  { title: 'First version', note: 'Big jar, money saved, today’s count, and yesterday’s recap in the morning.', state: { time: 'morning', things: '1' } },
+  { title: 'Shorter recap', note: 'Took out “Money you didn’t spend.” below the amount.', state: { time: 'morning', things: '1' } },
+  { title: 'Recap covers the amount', note: 'A little taller, so the amount behind it no longer peeks out.', state: { time: 'morning', things: '1' } },
+  { title: 'Dropping it in is a must', note: 'Took out “Later”. The only way on is “Drop it in the jar”.', state: { time: 'morning', things: '1' } },
+  { title: 'Coins in your hand', note: 'With one thing, yesterday’s coins replace the summary. They fly up, then fall into the jar.', state: { time: 'morning', things: '1' } },
+  { title: 'Coins, not sums', note: 'With three things, each line shows its coins and how many. No more small text.', state: { time: 'morning', things: '3' } },
+  { title: 'One coin, one item', note: 'Four cigarettes not bought is now four coins, also with three things.', state: { time: 'morning', things: '3' } },
+  { title: 'Cash by coin', note: 'Paid cash shows only each thing’s coin. One price logs at once; several prices open a sheet to count each price, then Update.', state: { time: 'afternoon', things: '3' } },
+  { title: 'Coke at four prices', note: 'In the example, Coke now comes at ₹10, ₹15, ₹20 and ₹40, so its coin under “Paid cash” opens the sheet. With three things, tap the third coin.', state: { time: 'afternoon', things: '3' } },
+  { title: 'Sheet stays up', note: 'Tapping a price in the cash sheet no longer drops it and raises it again: only the prices change.', state: { time: 'afternoon', things: '3' } },
+  { title: 'Prices pop', note: 'A price you tap in the cash sheet pops a little as it fills in, instead of changing all at once.', state: { time: 'afternoon', things: '3' } },
+  { title: 'No monthly spend', note: 'Took out “₹3,330 spent this month” beside “saved so far”.', state: { time: 'afternoon', things: '3' } },
+  { title: 'Today label', note: 'A small “Today” label sits above today’s counts.', state: { time: 'afternoon', things: '3' } },
+]);
+</script>
+</body>
+</html>

@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plink: home screen</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="design-system.css">
+<style>
+body { padding:16px 24px; }
+
+/* Outside the phone */
+.bar { display:flex; flex-wrap:wrap; gap:16px 40px; align-items:center; justify-content:center; margin-bottom:16px; }
+.bar h1 { font-size:28px; line-height:36px; font-weight:800; }
+fieldset { display:flex; gap:4px; margin:0; padding:4px; border:0; border-radius:26px; background:#F6EEE6; }
+fieldset input { position:absolute; opacity:0; }
+fieldset span { display:block; height:44px; padding:11px 18px 0; border-radius:var(--radius-22); cursor:pointer; }
+fieldset input:checked + span { background:var(--color-text); color:var(--white); }
+@media (min-width:900px) {
+  .bar { position:absolute; left:24px; top:24px; flex-direction:column; align-items:flex-start; }
+  fieldset { flex-direction:column; }
+}
+/* Scaled by fit(). The margin takes back the height that scaling leaves empty. */
+#home { width:var(--phone-width); height:var(--phone-height); margin:0 auto calc(932px * (var(--z) - 1)); transform:scale(var(--z)); transform-origin:top; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <h1>Home screen</h1>
+  <fieldset aria-label="Time of day">
+    <label><input type="radio" name="time" value="morning"><span>Morning</span></label>
+    <label><input type="radio" name="time" value="afternoon" checked><span>Afternoon</span></label>
+    <label><input type="radio" name="time" value="night"><span>Night, over the usual</span></label>
+  </fieldset>
+  <fieldset aria-label="Things watched">
+    <label><input type="radio" name="things" value="1" checked><span>One thing</span></label>
+    <label><input type="radio" name="things" value="3"><span>Three things</span></label>
+  </fieldset>
+</div>
+<div id="home" data-screen></div>
+
+<script src="rules.js"></script>
+<script src="parts.js"></script>
+<script src="../../../versions-play.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+let timer, ticks = [];
+function reset() {
+  clearTimeout(timer);
+  time = document.querySelector('[name=time]:checked').value;
+  s = example(time, +document.querySelector('[name=things]:checked').value);
+  toast = null; falling = 0; cashFor = null;
+  recap = R.waitingCoins(s).length > 0;
+  render();
+}
+function render() {
+  ticks.forEach(clearTimeout); ticks = [];
+  $('home').innerHTML = phone();
+}
+function show(next) {
+  clearTimeout(timer); toast = next; falling = 0; render();
+  timer = setTimeout(() => { toast = null; render(); }, 5000);
+}
+// shortcut: .835 is a real phone's size on a 13-inch MacBook at 1440 x 900, change it for another display
+let z;
+function fit() {
+  z = Math.max(.5, Math.min(.835, (innerHeight - $('home').offsetTop - 16) / 932));
+  $('home').style.setProperty('--z', z);
+}
+addEventListener('resize', fit);
+// Slide from where it was, so the jar doesn't jump when it moves to the middle and grows
+function glide(q, was) {
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const el = document.querySelector(q), now = el.getBoundingClientRect(), k = q === '.jar' ? was.width / now.width : 1;
+  el.animate([{ transformOrigin: '0 0', transform: `translate(${(was.left - now.left) / z}px, ${(was.top - now.top) / z}px) scale(${k})` }, { transformOrigin: '0 0', transform: 'none' }], { duration: 350, easing: 'ease-out' });
+}
+// The coins in the sheet fly up out of it, to where each one starts to fall
+function fly(coins) {
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const phone = document.querySelector('.phone'), home = phone.getBoundingClientRect(), starts = [...document.querySelectorAll('.fall')].map(g => g.getBoundingClientRect());
+  coins.forEach(({ el, box }, i) => {
+    const to = starts[i], at = b => [(b.left + b.width / 2 - home.left) / z, (b.top + b.height / 2 - home.top) / z], [x, y] = at(box), [x2, y2] = at(to), size = el.firstElementChild.getAttribute('width') / 2;
+    Object.assign(el.style, { position: 'absolute', left: x - size + 'px', top: y - size + 'px', pointerEvents: 'none' });
+    phone.append(el);
+    el.animate([{ transform: 'none' }, { transform: `translate(${x2 - x}px, ${y2 - y}px)` }], { delay: i * 90, duration: 320, easing: 'ease-in', fill: 'both' }).onfinish = () => el.remove();
+  });
+}
+document.addEventListener('change', reset);
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && cashFor !== null) { const was = cashFor; cashFor = null; render(); cashFocus(was); }
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'), was = cashFor, paid = cashTap(e);
+  if (paid) { paid === true ? render() : show(paid); return cashFocus(was, b); }
+  if (!b) return;
+  if ('undo' in b.dataset) { clearTimeout(timer); R.notThis(s, toast.ids); toast = null; render(); }
+  else if (b.dataset.later) show({ text: `${b.dataset.later}: a screen for later.` });
+  else if ('drop' in b.dataset) {
+    clearTimeout(timer); toast = null; recap = false;
+    const coins = R.waitingCoins(s);
+    let total = saved();
+    const held = [...document.querySelectorAll('.held span')].map(el => ({ el, box: el.getBoundingClientRect() }));
+    const was = ['.jar', '.sheet'].map(q => document.querySelector(q).getBoundingClientRect());
+    falling = coins.length; R.dropIn(s); render();
+    fly(held); glide('.jar', was[0]); glide('.sheet', was[1]);
+    const put = () => document.querySelector('[data-saved]').textContent = R.rupees(total);
+    put();
+    ticks = coins.map((c, i) => setTimeout(() => { total += c.value; put(); }, 870 + i * 90));
+    timer = setTimeout(() => { falling = 0; render(); }, 1500 + falling * 90);
+  }
+});
+fit();
+reset();
+</script>
+</body>
+</html>
