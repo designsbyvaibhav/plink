@@ -123,15 +123,15 @@ const against = t => !R.count(s, t) ? `Your usual is ${R.usual(s, t)}.` : R.nudg
 const had = t => R.count(s, t);
 const priceNow = t => R.mostPrice(t, s.today);
 // The coin says which thing; with several prices it opens the cash sheet
-const cash = t => `<button class="pill" data-cash="${s.things.indexOf(t)}" aria-label="Paid cash: ${esc(t.name)}">${keyCoin(t, 24)}</button>`;
-const dropButton = () => R.waitingCoins(s).length ? `<button class="drop" data-drop>Drop it in <span>${yesterday()}</span></button>` : '';
+const cash = t => `<button class="pill" data-cash="${s.things.indexOf(t)}" aria-label="Paid in cash: ${esc(t.name)}">${keyCoin(t, 24)}</button>`;
+const dropButton = () => R.waitingCoins(s).length ? `<button class="drop" data-drop>Drop in <span>${yesterday()}</span></button>` : '';
 const yesterday = () => R.rupees(R.waitingCoins(s).reduce((n, c) => n + c.value, 0));
 // Money already in. Yesterday's waits for the drop, so the number climbs as the coins land.
 const saved = () => R.savedSoFar(s) - R.waitingCoins(s).reduce((n, c) => n + c.value, 0);
 const hero = () => `<p class="big" data-saved>${R.rupees(saved())}</p>`;
 // Beside "saved so far": only the first day's line. The month's spend was taken out on 21 December 2026.
 const spent = () => firstDay ? '<p class="small soft">Coins you save today arrive tomorrow morning.</p>' : '';
-const cashRow = () => `<span class="small soft">Paid cash</span>${s.things.map(cash).join('')}`;
+const cashRow = () => `<span class="small soft">Paid in cash?</span>${s.things.map(cash).join('')}`;
 
 // ---- Home ----
 // Dark strokes are today. Pale ones run on to the usual. Fives are crossed, as on paper.
@@ -174,30 +174,34 @@ const savedCard = () => `<div class="lines">${s.things.map(t => {
 }).join('')}</div>`;
 function recapSheet() {
   const h = SIZES[s.things.length === 1 ? 'one' : 'more'].recap[1]; // covers the sheet behind
-  return `<div class="recap" role="dialog" aria-modal="true" aria-labelledby="recap"><div class="sheet" style="min-height:${h}px"><div id="recap"><p class="title">Yesterday you saved</p><p class="big">${yesterday()}</p></div>${inHand() ? bigCoins() : savedCard()}<button class="drop" data-drop>Drop it in the jar</button></div></div>`;
+  return `<div class="recap" role="dialog" aria-modal="true" aria-labelledby="recap"><div class="sheet" style="min-height:${h}px"><div id="recap"><p class="title">Yesterday you saved</p><p class="big">${yesterday()}</p></div>${inHand() ? bigCoins() : savedCard()}<button class="drop" data-drop>Drop them in</button></div></div>`;
 }
 
 // ---- Screen ----
 // ---- Paying cash ----
-// Each tap on a price adds one; nothing is saved until Update
+// Each tap on a price adds one; nothing is saved until Add
 const CLOSE = `<svg viewBox="0 0 20 20" width="18" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>`;
 const cashChips = () => s.things[cashFor].prices.map((p, i) => {
   const n = cashCounts[i], a = R.rupees(R.priceOn(p, s.today));
   return n ? `<span class="pill counted"><button data-count="${i}" aria-label="${a}, ${n} so far. Add one">${a} × ${n}</button><button data-less="${i}" aria-label="One less at ${a}">−</button></span>`
     : `<button class="pill" data-count="${i}">${a}</button>`;
 }).join('');
+// The button says what it will log: "Add ₹30"
+const cashLabel = () => { const t = s.things[cashFor], sum = t.prices.reduce((a, p, i) => a + R.priceOn(p, s.today) * cashCounts[i], 0); return sum ? `Add ${R.rupees(sum)}` : 'Add'; };
 // Counting redraws only the chips, so the sheet stays up instead of rising again. The tapped chip pops.
 function recount(i) {
   const chips = document.querySelector('.chips');
   chips.innerHTML = cashChips();
-  document.querySelector('[data-update]').disabled = !cashCounts.some(n => n);
+  const add = document.querySelector('[data-update]');
+  add.disabled = !cashCounts.some(n => n);
+  add.textContent = cashLabel();
   if (!matchMedia('(prefers-reduced-motion:reduce)').matches)
     chips.children[i].animate([{ scale: .9, opacity: .6 }, { scale: 1.08, offset: .55 }, { scale: 1, opacity: 1 }], { duration: 260, easing: 'ease-out' });
   return 'kept';
 }
 function cashSheet() {
   const t = s.things[cashFor], chips = cashChips();
-  return `<div class="recap" role="dialog" aria-modal="true" aria-labelledby="cash"><div class="sheet"><button class="more" data-close aria-label="Close">${CLOSE}</button><div><p class="paid">${keyCoin(t, 24)}${esc(t.name)}</p><h2 class="title" id="cash">How much did you pay in cash?</h2></div><div class="chips">${chips}</div><button class="drop" data-update ${cashCounts.some(n => n) ? '' : 'disabled'}>Update</button></div></div>`;
+  return `<div class="recap" role="dialog" aria-modal="true" aria-labelledby="cash"><div class="sheet"><button class="more" data-close aria-label="Close">${CLOSE}</button><div><p class="paid">${keyCoin(t, 24)}${esc(t.name)}</p><h2 class="title" id="cash">How much did you pay in cash?</h2></div><div class="chips">${chips}</div><button class="drop" data-update ${cashCounts.some(n => n) ? '' : 'disabled'}>${cashLabel()}</button></div></div>`;
 }
 // A click on home. Returns false if it isn't about cash, 'kept' if the sheet changed itself, true to redraw, or { text, ids } to redraw with a nudge.
 function cashTap(e) {

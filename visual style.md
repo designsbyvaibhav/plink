@@ -124,7 +124,7 @@ Headspace and Ahead are quiet. Likelingo is loud.
 - **Light only.** No separate dark mode in the prototype; the dusky night sky covers that mood.
 - **Illustration:** flat, simple shapes with soft gradients, like Headspace and Ahead.
 - **The jar:** illustrated glass, with a clear outline, a soft highlight and the coins easy to see. Not realistic.
-- **Buttons:** chunky and pressable, like Likelingo, for main actions such as "Drop it in". Soft pills for everything else.
+- **Buttons:** chunky and pressable, like Likelingo, for main actions such as "Drop them in". Soft pills for everything else.
 - **Cards:** warm off-white, very round corners, light or no shadow.
 - **Type:** a friendly, slightly rounded sans. Big, bold numbers, because the numbers are the point. The font is Grandstander.
 - **Motion:** slow and soft at rest, bouncy when coins drop.

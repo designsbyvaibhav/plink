@@ -22,7 +22,7 @@ const total = coins => coins.reduce((t, c) => t + c.value, 0);
 { // Nudges
   const c = cig(), s = R.start([c]);
   R.logItems(s, c, [5]); same(R.nudge(s, c), '5 today, ₹75. Your usual is 10.');
-  R.logItems(s, c, [4]); same(R.nudge(s, c), '9 today, ₹135. One more is your usual.');
+  R.logItems(s, c, [4]); same(R.nudge(s, c), '9 today, ₹135. Your usual is 10.');
   R.logItems(s, c, [1]); same(R.nudge(s, c), '10 today, ₹150. That’s your usual.');
   const last = R.logItems(s, c, [1]); same(R.nudge(s, c), '11 today, ₹165. 1 over your usual.');
   R.notThis(s, last); same(R.count(s, c), 10);

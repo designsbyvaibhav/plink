@@ -158,7 +158,7 @@ const notThis = (state, ids) => { state.log = state.log.filter(x => !ids.include
 function nudge(state, thing) {
   const n = count(state, thing), u = usual(state, thing);
   const name = active(state).length > 1 ? thing.name + ': ' : '';
-  const end = n > u ? `${n - u} over your usual.` : n === u ? 'That’s your usual.' : n === u - 1 ? 'One more is your usual.' : `Your usual is ${u}.`;
+  const end = n > u ? `${n - u} over your usual.` : n === u ? 'That’s your usual.' : `Your usual is ${u}.`;
   return `${name}${n} today, ${rupees(spent(state, thing))}. ${end}`;
 }
 

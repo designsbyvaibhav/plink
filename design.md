@@ -40,7 +40,7 @@ Three questions: what is it, what does one cost, how many on a usual day? If it 
 ```
  What's the thing?        Cigarettes
  What does one cost?      ₹15
- How many a day?          10
+ How many on a usual day? 10
 
       ₹4,500 a month
       ₹54,750 a year
@@ -69,7 +69,7 @@ Each logged purchase triggers a nudge, with a "Not this" button to undo a wrong 
 
 ```
  5 today, ₹75. Your usual is 10.           [Not this]
- 9 today, ₹135. One more is your usual.    [Not this]
+ 9 today, ₹135. Your usual is 10.          [Not this]
 ```
 
 ### 4. Going over
@@ -86,7 +86,7 @@ One message about yesterday, measured from the starting point.
 
 ```
  You had 2 yesterday instead of 10.
- Saved yesterday       ₹120
+ Yesterday you saved   ₹120
  Saved so far          ₹255             [Missed any?]
 ```
 
@@ -96,7 +96,7 @@ On a day at or over the starting point, it states the count and spend, then the 
 
 **You decided:** with only one thing watched there is no such list, because the user knows what they saved on. Yesterday's coins sit big in the sheet instead, and fly up into the jar when dropped.
 
-"Drop it in the jar" closes it and the coins fall. **You decided:** this is the only way on. There is no "Later", and nothing else closes it.
+"Drop them in" closes it and the coins fall. **You decided:** this is the only way on. There is no "Later", and nothing else closes it.
 
 Not in `home.html` yet: "Missed any?", and the version for a day with no savings.
 
@@ -119,7 +119,7 @@ All eight are written. The rules for the savings jar are under "The jar" below.
 
 1. What's the thing?
 2. What does one cost? Several prices can be added, such as ₹10, ₹15, ₹20 and ₹40 for a cold drink.
-3. Which one do you buy the most? Its own screen. Skipped when there is only one price **(skipping is my call)**.
+3. Which price do you pay most often? Its own screen. Skipped when there is only one price **(skipping is my call)**.
 4. How many on a usual day? One number for the thing, not one for each price.
 5. The number: ₹4,500 a month. The daily number times the price they buy the most.
 6. Try a little less (preview only)
@@ -155,7 +155,7 @@ There is no welcome tour or sign-up.
 
 **5. Paying cash**
 
-- **You decided (21 December 2026):** "Paid cash" on the home screen shows each thing's coin, with no amount. For a thing with one price, tapping its coin logs one, and the usual nudge appears with "Undo".
+- **You decided (21 December 2026):** "Paid in cash?" on the home screen shows each thing's coin, with no amount. For a thing with one price, tapping its coin logs one, and the usual nudge appears with "Undo".
 - For a thing with several prices, the coin opens a sheet from the bottom: "How much did you pay in cash?" with a chip for each price. Each tap adds one ("₹15 × 2"), and − takes one back. Nothing is saved until "Update", which logs them all and shows the nudge with "Undo" for the lot. Tapping outside, ×, or Escape closes it without saving.
 - "Missed any?" in the morning message asks how many more (per price), then updates yesterday's count and savings without comment.
 - A real app could add a home screen widget. Not in the prototype.
@@ -192,7 +192,7 @@ There is no welcome tour or sign-up.
 
 The savings jar is the biggest picture on it. Straight below it, the money saved so far is the biggest text. **You decided this after seeing the first three versions;** today's count was the biggest before. Then, smaller: today's count for each thing with its usual, and "Paid cash" with each thing's coin. **You took out this month's spend** on 21 December 2026.
 
-Until the user taps "Drop it in", yesterday's saving shows on that button and isn't in the big number yet. The number climbs as the coins land **(my call)**.
+Until the user taps "Drop in", yesterday's saving shows on that button and isn't in the big number yet. The number climbs as the coins land **(my call)**.
 
 ## The two numbers
 
@@ -259,7 +259,7 @@ Probably, but it's unproven. This was a short web check, not a test.
 
 ## Known limits
 
-- Unlogged cash looks like a saving. The "Paid cash" button, "Missed any?" and the "based on what you've logged" note help, but don't solve it.
+- Unlogged cash looks like a saving. The "Paid in cash?" coins, "Missed any?" and the "based on what you've logged" note help, but don't solve it.
 - The starting point is the user's own guess, and people may guess low.
 - The nudge comes just after paying, so it can only influence the next purchase.
 - Buying in bulk, such as a pack, can make a day look better than it was.
@@ -412,3 +412,7 @@ No screen gets made until steps 1 to 4 are settled.
 6. The home screen: **next**
 7. A design system made from the home screen, for every other screen to follow: **made** (`design-system.html`)
 8. Decide what comes next
+
+## Copy review (22 December 2026)
+
+**You decided:** apply the UX copy review in full. Nudges below the usual now say "Your usual is N." (never "One more is your usual.", which read as an invitation). Words used everywhere: **spot** for payments, **usual** for the daily number, **Drop them in** for the coins, **Yesterday you saved** for the morning card. The cash sheet button says what it logs ("Add ₹30").

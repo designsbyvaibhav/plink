@@ -56,7 +56,7 @@ fieldset input:checked + span { background:var(--color-text); color:var(--white)
 /* Point 3: Plink's nudges through a day, stacked under the jar, newest at the bottom */
 .nudges { display:flex; flex-direction:column; gap:var(--space-8); width:100%; }
 .alert .head svg { flex:none; margin-right:6px; }
-/* Point 4: yesterday's message, with its coins waiting on it until "Drop it in" */
+/* Point 4: yesterday's message, with its coins waiting on it until "Drop them in" */
 .alert .split { margin-top:var(--space-8); }
 .alert .split b { font:var(--type-title); }
 .waiting { display:flex; flex-wrap:wrap; gap:6px; margin-top:var(--space-8); }
@@ -247,7 +247,7 @@ function splash(play) {
   pick('splash');
   $('onboarding').innerHTML = view(
     jarArt('j', JAR, { mood: 'happy', line: false, coins: SPLASH_COINS, label: 'Plink, a smiling jar with coins in it' }),
-    `<div class="welcome"><h2 class="big">Plink</h2><p class="soft">See what your daily buys really cost, and save by buying a little less.</p><button class="drop" data-go>Continue</button></div>`);
+    `<div class="welcome"><h2 class="big">Plink</h2><p class="soft">See what your everyday buys really cost. Buy a little less, keep the difference.</p><button class="drop" data-go>Continue</button></div>`);
   if (!play || calm()) return;
 
   // 1. The sun comes up from behind the hill, and night turns to morning
@@ -304,15 +304,15 @@ const BOX = 'type="text" autocomplete="off" spellcheck="false" aria-describedby=
 const STEPS = {
   item: {
     keys: ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'],
-    html: () => `${asks('What do you want me to watch for?')}<div class="box"><input ${BOX} data-name maxlength="24" aria-labelledby="ask" value="${esc(thing().name)}"></div>${note}`,
-    wrong: () => answers.slice(0, -1).some(t => t.name.toLowerCase() === thing().name.trim().toLowerCase()) ? 'I’m already watching that.' : '',
+    html: () => `${asks('What do you buy every day without thinking?')}<div class="box"><input ${BOX} data-name maxlength="24" aria-labelledby="ask" value="${esc(thing().name)}"></div>${note}`,
+    wrong: () => answers.slice(0, -1).some(t => t.name.toLowerCase() === thing().name.trim().toLowerCase()) ? 'You’ve already added that.' : '',
     ok: () => thing().name.trim() !== '',
   },
   price: {
     keys: ['123', '456', '789', '0'],
     html: () => {
       const { amounts } = thing();
-      return `${asks('What does one cost?')}<p class="small soft">You can add up to 4 different prices.</p>
+      return `${asks('What does one cost?')}<p class="small soft">Price changes? Add each one.</p>
 ${amounts.length ? `<div class="chips">${amounts.map(n => `<button class="pill" data-remove="${n}" aria-label="Remove ${R.rupees(n)}">${R.rupees(n)} <span aria-hidden="true">×</span></button>`).join('')}</div>` : ''}
 ${amounts.length < MAX_PRICES ? `<div class="add"><label class="box">₹<input ${BOX} data-price inputmode="numeric" aria-labelledby="ask" value="${esc(draft)}"></label><button class="pill" data-add>Add another price</button></div>` : ''}${note}`;
     },
@@ -320,12 +320,12 @@ ${amounts.length < MAX_PRICES ? `<div class="add"><label class="box">₹<input $
     ok: () => draft.trim() !== '' || thing().amounts.length > 0,
   },
   most: {
-    html: () => `${asks('Which one do you buy the most?')}<div class="choices" role="radiogroup" aria-labelledby="ask" style="--across:${thing().amounts.length === 3 ? 3 : 2}">${thing().amounts.map(n => `<label><input type="radio" name="most" value="${n}" ${n === thing().most ? 'checked' : ''}><span class="mid">${R.rupees(n)}</span></label>`).join('')}</div>`,
+    html: () => `${asks('Which price do you pay most often?')}<div class="choices" role="radiogroup" aria-labelledby="ask" style="--across:${thing().amounts.length === 3 ? 3 : 2}">${thing().amounts.map(n => `<label><input type="radio" name="most" value="${n}" ${n === thing().most ? 'checked' : ''}><span class="mid">${R.rupees(n)}</span></label>`).join('')}</div>`,
     wrong: () => '',
     ok: () => thing().most !== null,
   },
   daily: {
-    html: () => `${asks('How many a day?')}<div class="daily"><button class="pill" data-by="-1" aria-label="One fewer">−</button><input ${BOX} data-daily inputmode="numeric" maxlength="3" aria-labelledby="ask" value="${thing().daily}"><button class="pill" data-by="1" aria-label="One more">+</button></div>${note}`,
+    html: () => `${asks('How many on a usual day?')}<div class="daily"><button class="pill" data-by="-1" aria-label="One fewer">−</button><input ${BOX} data-daily inputmode="numeric" maxlength="3" aria-labelledby="ask" value="${thing().daily}"><button class="pill" data-by="1" aria-label="One more">+</button></div>${note}`,
     hint: 'Works for things you buy every day.',
     wrong: () => { const { value } = q('[data-daily]'); return !value.trim() || whole(value, MAX_DAILY) ? '' : `Use a whole number from 1 to ${MAX_DAILY}.`; },
     ok: () => q('[data-daily]').value.trim() !== '',
@@ -351,7 +351,7 @@ ${one ? '' : `<div class="lines total">${things.map((t, i) => `<div class="line"
   },
   how2: {
     cta: 'Allow',
-    html: () => `<div class="bubble"><h2 class="title" id="ask" tabindex="-1">I watch your payments.</h2></div><div class="scene">${alertHtml()}</div>`,
+    html: () => `<div class="bubble"><h2 class="title" id="ask" tabindex="-1">I can spot your payments</h2></div><div class="scene">${alertHtml()}</div>`,
     after: () => '<button class="plain" data-skip>Not now</button>',
     wrong: () => '',
     ok: () => true,
@@ -364,7 +364,7 @@ ${one ? '' : `<div class="lines total">${things.map((t, i) => `<div class="line"
     ok: () => true,
   },
   how4: {
-    cta: 'Drop it in',
+    cta: 'Drop them in',
     html: () => `<div class="bubble"><h2 class="title" id="ask" tabindex="-1">Every morning, I show you yesterday’s savings.</h2></div><div class="scene">${morningHtml()}</div>`,
     wrong: () => '',
     ok: () => true,
@@ -424,13 +424,13 @@ function marksSvg(n) {
 }
 function demoHtml() {
   const e = example();
-  return `${marksSvg(e.marks)}<p class="small soft"><span data-left>${e.count}</span> of ${e.count} ${esc(lower(e.a.name))} a ${e.week ? 'week' : 'day'}</p>`;
+  return `${marksSvg(e.marks)}<p class="small soft">${esc(e.a.name)}: <span data-left>${e.count}</span> of your usual ${e.count}</p>`;
 }
 // ---- Point 2: the jar spots the payments for your things (B in version 17; A, payments floating past, was tried there) ----
 // A made-up shop, as a bank would show it
 const STORE = 'Sharma Store';
 const price = a => a.most ?? a.amounts[0];
-const stays = () => `I spot the ones for ${esc(names())}. Everything stays on your phone.`;
+const stays = () => `When you pay for ${esc(names())}, I spot it, so you never have to log it. Nothing leaves your phone.`;
 const LOCK = `<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="2"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>`;
 const alertHtml = () => `<div class="alert" aria-hidden="true"><p class="small soft head"><span class="app">₹</span><span>Bank</span><span>now</span></p><p><b>Paid ${R.rupees(price(answers[0]))}</b> to ${STORE} via UPI</p></div>
 <p class="tag" aria-hidden="true">${coinIcon(0, 24)}${esc(answers[0].name)}, spotted</p><p class="soft lock">${LOCK}${stays()}</p>`;
@@ -481,7 +481,7 @@ function nudges() {
 }
 function nudgesHtml() {
   const { k, texts } = nudges(), icon = `<svg viewBox="-17 -17 34 34" width="22" height="22" aria-hidden="true">${coin(k, 0, 0, 17)}</svg>`;
-  return `<div class="nudges">${texts.map((text, i) => `<div class="alert"><p class="small soft head">${icon}<span>Plink</span><span>${TIMES[i]}</span></p><p>${esc(text)}</p></div>`).join('')}</div><p class="soft">So you think twice next time.</p>`;
+  return `<div class="nudges">${texts.map((text, i) => `<div class="alert"><p class="small soft head">${icon}<span>Plink</span><span>${TIMES[i]}</span></p><p>${esc(text)}</p></div>`).join('')}</div><p class="soft">So you always know where today stands.</p>`;
 }
 // The first nudge drops in and waits at the top like point 2's alert; the rest come quicker and stack under it.
 // The jar hops as each lands, the same for one over its usual: no reaction to going over.
@@ -577,8 +577,8 @@ function morning() {
 function morningHtml() {
   const m = morning(), icon = `<svg viewBox="-17 -17 34 34" width="22" height="22" aria-hidden="true">${coin(m.k, 0, 0, 17)}</svg>`;
   return `<div class="alert"><p class="small soft head">${icon}<span>Plink</span><span>8:00 am</span></p><p>You had ${m.bought} ${esc(m.name)} yesterday instead of ${m.count}.</p>
-<p class="split"><span>Saved yesterday</span><b>${R.rupees(m.total)}</b></p><div class="waiting" aria-hidden="true">${m.coins.map(() => `<svg data-wait viewBox="-17 -17 34 34" width="28" height="28">${coin(m.k, 0, 0, 17)}</svg>`).join('')}</div></div>
-<p class="soft">Come back to drop them in the jar.</p>`;
+<p class="split"><span>Yesterday you saved</span><b>${R.rupees(m.total)}</b></p><div class="waiting" aria-hidden="true">${m.coins.map(() => `<svg data-wait viewBox="-17 -17 34 34" width="28" height="28">${coin(m.k, 0, 0, 17)}</svg>`).join('')}</div></div>
+<p class="soft">Come back to drop them in.</p>`;
 }
 // The night sky from the splash fades in with the jar asleep, morning comes back as it wakes, and the message drops in
 async function playMorning() {
@@ -600,7 +600,7 @@ async function playMorning() {
   line.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300 });
   button.disabled = false;
 }
-// "Drop it in": the waiting coins fly from the message into the jar, then the button says Continue
+// "Drop them in": the waiting coins fly from the message into the jar, then the button says Continue
 async function dropMorning() {
   const run = demoRun, m = morning(), button = q('[data-next]'), group = q('.jar .demo-coins'), from = [...q('.waiting').children];
   q('.ask').dataset.dropped = '';

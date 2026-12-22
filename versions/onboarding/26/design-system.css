@@ -1,0 +1,134 @@
+/* Plink design system. Every screen loads this file. design-system.html shows it in use. */
+
+/* === 1. RAW VALUES === Only layers 2 and 3 use these. */
+:root {
+  --plum-900:#4A2233; --brown-700:#6B3A2A;
+  --orange-900:#8C3005; --orange-800:#B04508; --orange-700:#C4480C; --orange-600:#E0601A; --orange-500:#FF8A3D; --orange-200:#FFC09B;
+  --copper-600:#B85A1E; --tan-300:#EBC799; --peach-200:#FFE0B5; --cream-50:#FFF9EA; --white:#FFFFFF;
+  --pink-400:#FF8A80; --pink-300:#FF9E93;
+  --font:Grandstander,sans-serif;
+  --space-8:8px; --space-12:12px; --space-16:16px; --space-24:24px; --space-28:28px;
+  --radius-16:16px; --radius-22:22px; --radius-32:32px; --radius-40:40px; --radius-55:55px;
+}
+
+/* === 2. WHAT THEY'RE FOR === */
+:root {
+  --color-text:var(--plum-900);
+  --color-text-soft:var(--brown-700);
+  --color-text-on-action:var(--white);
+  --color-text-on-sky:var(--color-text);
+  --color-surface:var(--cream-50);
+  --color-card:var(--white);
+  --color-action:var(--orange-700);
+  --color-action-edge:var(--orange-900);
+  --color-action-soft:var(--peach-200);
+  --color-mark-left:var(--tan-300);
+  --color-scrim:#4A223359;
+  --shadow-float:0 8px 24px #4A223326;
+
+  --sky-top:#FFB3A3; --sky-bottom:#FFDC9E;
+  --color-cloud:#FFF6EF; --color-star:#FFDC9E;
+
+  --type-amount:800 72px/68px var(--font);
+  --type-count:800 28px/30px var(--font);
+  --type-title:700 20px/26px var(--font);
+  --type-text:500 16px/1.4 var(--font);
+
+  --ease-drop:cubic-bezier(.45,0,.75,1);
+}
+[data-time=afternoon] { --sky-top:#FF9F7D; --sky-bottom:#FFD08A; }
+[data-time=night] { --sky-top:#4A2E5C; --sky-bottom:#934F68; --color-text-on-sky:var(--color-surface); }
+
+/* === 3. PARTS === */
+:root {
+  --phone-width:430px; --phone-height:932px; --phone-radius:var(--radius-55);
+  --screen-edge:var(--space-28);
+  --button-height:64px; --button-radius:var(--radius-32); --button-edge:6px;
+  --button-small-height:44px; --button-small-radius:var(--radius-22);
+  --card-radius:var(--radius-32); --card-padding:var(--space-16);
+  --sheet-radius:var(--radius-40);
+
+  --jar-outline:var(--copper-600); --jar-lid-top:var(--orange-500); --jar-lid-bottom:var(--orange-600);
+  --jar-lid-ridge:var(--orange-800); --jar-lid-shine:var(--orange-200); --jar-cheek:var(--pink-300); --jar-tongue:var(--pink-400);
+  --coin-1:#7A3B69; --coin-1-edge:#5A2450; --coin-1-mark:#F6DDEB;
+  --coin-2:#F4C03F; --coin-2-edge:#C98F12; --coin-2-mark:#8A5B00;
+  --coin-3:#2A9C96; --coin-3-edge:#15706C; --coin-3-mark:#D6F4F0;
+}
+
+* { box-sizing:border-box; }
+body { margin:0; background:var(--white); color:var(--color-text); font:var(--type-text); }
+h1, h2, p { margin:0; text-wrap:balance; }
+button { font:inherit; color:inherit; border:0; cursor:pointer; }
+button:focus-visible, input:focus-visible + span { outline:3px solid var(--color-text); outline-offset:3px; }
+
+/* Text. Grandstander sits high in its line, so big text and buttons get 3 to 6 extra on top to look centred. */
+.big { font:var(--type-amount); padding-top:6px; }
+.mid { font:var(--type-count); padding-top:4px; }
+.title { font:var(--type-title); }
+.soft { color:var(--color-text-soft); }
+.small { line-height:20px; }
+
+/* Phone: iPhone 15 Pro Max, 430 x 932 */
+.phone { position:relative; width:var(--phone-width); height:var(--phone-height); overflow:hidden; border-radius:var(--phone-radius); background:linear-gradient(var(--sky-top), var(--sky-bottom)) 0 0/100% 640px no-repeat var(--color-surface); box-shadow:0 0 0 1px #E5D5CB; }
+/* The recap can be short, so the sky reaches further down behind it */
+.phone[inert] { background-size:100% 760px; }
+.phone > svg.scene, .phone > .jar { position:absolute; }
+.phone > svg.scene { inset:0; }
+.clock { position:absolute; left:var(--screen-edge); top:20px; font-weight:700; color:var(--color-text-on-sky); }
+.sheet { position:absolute; left:0; right:0; bottom:0; display:flex; flex-direction:column; justify-content:space-between; padding:var(--space-24) var(--screen-edge); border-radius:var(--sheet-radius) var(--sheet-radius) 0 0; background:var(--color-surface); }
+.split { display:flex; justify-content:space-between; align-items:baseline; gap:var(--space-12); }
+
+/* Buttons */
+.drop { width:100%; height:var(--button-height); padding:4px 0 0; border-radius:var(--button-radius); background:var(--color-action); box-shadow:0 var(--button-edge) 0 var(--color-action-edge); color:var(--color-text-on-action); font:var(--type-title); }
+.drop span { margin-left:6px; padding:5px 12px 2px; border-radius:var(--radius-16); background:var(--color-action-edge); font-size:16px; }
+.drop:active { transform:translateY(4px); box-shadow:0 2px 0 var(--color-action-edge); }
+.pill { display:inline-flex; align-items:center; justify-content:center; gap:var(--space-8); height:var(--button-small-height); padding:3px 18px 0; border-radius:var(--button-small-radius); background:var(--color-action-soft); font-weight:700; white-space:nowrap; }
+.pill .coin { margin-top:-3px; }
+.pill:active { filter:brightness(.95); }
+.more { position:absolute; right:20px; top:12px; width:var(--button-small-height); height:var(--button-small-height); border-radius:var(--button-small-radius); background:#FFFFFFB3; }
+.count { padding:0; background:none; text-align:inherit; }
+
+/* Card with a line for each thing */
+.lines { display:flex; flex-direction:column; gap:10px; padding:var(--card-padding); border-radius:var(--card-radius); background:var(--color-card); }
+.line { display:grid; grid-template-columns:28px 30px 1fr; align-items:center; gap:var(--space-8); width:100%; text-align:left; }
+.line svg { display:block; }
+.coin { display:block; flex:none; }
+
+.cash { display:flex; align-items:center; gap:var(--space-8); }
+.cash .soft + .pill, .cash .pill + .pill { padding-inline:14px; }
+.cash .soft { margin:3px 4px 0 0; }
+
+/* Tighter while coins wait, to make room for the main button */
+.waiting .sheet { padding-block:18px; }
+.waiting .lines { gap:6px; padding-block:10px; }
+
+/* Pop-up message */
+.toast { position:absolute; z-index:2; left:16px; right:16px; top:12px; display:flex; align-items:center; gap:var(--space-12); padding:16px 16px 16px 22px; border-radius:var(--card-radius); background:var(--color-card); box-shadow:var(--shadow-float); animation:in .3s ease-out; }
+.toast p { flex:1; font-weight:700; line-height:1.3; }
+
+/* Yesterday's recap, over the phone */
+.recap { position:absolute; inset:0; overflow:hidden; border-radius:var(--phone-radius); background:var(--color-scrim); animation:fade .3s ease-out; }
+.recap .sheet { gap:var(--space-16); padding-bottom:var(--space-28); animation:rise .35s ease-out; }
+/* Paying cash: the sheet that asks which price. A counted price turns dark, with − beside it. */
+.drop:disabled { background:var(--color-action-soft); box-shadow:0 var(--button-edge) 0 var(--color-mark-left); color:var(--color-text-soft); cursor:default; transform:none; }
+.paid { display:flex; align-items:center; gap:var(--space-8); margin-bottom:var(--space-8); font-weight:700; }
+.eyebrow { margin:0 0 6px 4px; font-weight:700; }
+.chips { display:flex; flex-wrap:wrap; gap:var(--space-8); }
+.chips .pill { padding-inline:18px; }
+.chips .counted { gap:0; padding:0; background:var(--color-text); color:var(--white); }
+.counted button { height:100%; padding:3px 12px 0 18px; background:none; color:inherit; font:inherit; }
+.counted [data-less] { padding:6px 16px 0 12px; border-left:2px solid var(--color-text-soft); font-size:22px; }
+/* Yesterday's coins, big, when one thing is watched */
+.held { display:flex; flex-wrap:wrap; align-items:center; align-content:center; gap:var(--space-8); min-height:92px; }
+.saved { grid-template-columns:28px 44px 1fr auto; min-height:32px; }
+.saved p { padding-top:3px; }
+
+/* Jar and motion */
+.jar { display:block; overflow:visible; }
+.fall { animation:fall .62s var(--ease-drop) both, bounce .28s ease-out both; }
+@keyframes fall { from { translate:0 var(--from); } }
+@keyframes bounce { 40% { transform:translateY(-9px); } }
+@keyframes fade { from { opacity:0; } }
+@keyframes rise { from { translate:0 100%; } }
+@keyframes in { from { translate:0 -80px; opacity:0; } }
+@media (prefers-reduced-motion:reduce) { .fall, .toast, .recap, .recap .sheet { animation:none; } }

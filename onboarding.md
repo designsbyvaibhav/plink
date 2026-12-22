@@ -39,7 +39,7 @@ People know their habit but not its price. Setup is where they find out, from th
 
 ```
 1 Splash → 2 What is it? → 3 What does one cost? → 4 Which do you buy most?
-→ 5 How many a day? → 6 The number → 7 How it works (4 points) → 8 Home
+→ 5 How many on a usual day? → 6 The number → 7 How it works (4 points) → 8 Home
                           ↑___ "Add another thing" goes back to 2, up to 3 things
 ```
 
@@ -55,7 +55,7 @@ People know their habit but not its price. Setup is where they find out, from th
 4. It stops as the jar drawn everywhere else, asleep, then wakes up laughing. Coins of all three kinds are inside.
 5. "Plink" and "Continue" fade in. **You decided** Plink is both the app and the jar, so this also says who is asking the questions.
 
-   Under the name, **you decided:** "See what your daily buys really cost, and save by buying a little less." The name is the biggest text. **You decided** it all sits centred under the jar, which glides up to the top of the hill to make room. The name in the sky, and everything on a cream sheet, were considered (version 4 in the panel).
+   Under the name, **you decided (copy review, 22 December 2026):** "See what your everyday buys really cost. Buy a little less, keep the difference." The name is the biggest text. **You decided** it all sits centred under the jar, which glides up to the top of the hill to make room. The name in the sky, and everything on a cream sheet, were considered (version 4 in the panel).
 
 About 4 seconds in all. Tapping anywhere skips to the end **(my call)**. It turns like a solid thing but keeps the jar's flat colours, and ends as the same jar as home **(my call)**.
 
@@ -63,11 +63,11 @@ About 4 seconds in all. Tapping anywhere skips to the end **(my call)**. It turn
 
 ### 2. What is it?
 
-> **What do you want me to watch for?**
+> **What do you buy every day without thinking?**
 > [ text box ]
 > [Continue]
 
-Up to 24 letters. A name already being watched shows "I'm already watching that." **(my call)**
+Up to 24 letters. A name already added shows "You’ve already added that." **(my call)**
 
 ### 3. What does one cost?
 
@@ -75,7 +75,7 @@ The item's name sits above as a small label. The question doesn't repeat it, bec
 
 > Cold drink
 > **What does one cost?**
-> You can add up to 4 different prices.
+> Price changes? Add each one.
 > [₹10 ×] [₹15 ×] [₹20 ×]
 > [ ₹ 40 ]  [Add another price]
 > [Continue]
@@ -87,11 +87,11 @@ All **(my call)**:
 - The same price twice is added once.
 - At 4 prices the text box goes away.
 
-### 4. Which one do you buy the most?
+### 4. Which price do you pay most often?
 
 The prices as big buttons, one choice, then "Continue".
 
-### 5. How many a day?
+### 5. How many on a usual day?
 
 A number with − and + beside it, which can also be typed. 1 to 100, starting at 1 **(my call)**. Below: "Works for things you buy every day."
 
@@ -126,15 +126,15 @@ Wording is a first draft **(my call)**, in the jar's voice. On point 2, with sev
    - The count under the marks goes down as each coin lands: "10 cold drink a day" → 9 → … → 5.
    Half are skipped, at least 1, for the thing that costs most a month; at 1 a day, a week of marks with one day skipped **(my call)**. The coins fade when moving on; point 4 brings the same coins back as yesterday's savings **(my call)**. Tap to replay.
    [Continue]
-2. **I watch your payments.** In the bubble above the jar, no sheet, like point 1 (decided, 21 December). A bank alert drops in at the top of the phone ("Paid ₹20 to Sharma Store via UPI"); the jar looks up at it, face lifted, and follows it down as it lands under the jar. A "Cold drink, spotted" tag pops in, then the line below with a lock (decided; payments floating past was tried as A in version 17). Only the first thing gets an alert, and the shop is made up **(my call)**.
-   I spot the ones for cold drink. Everything stays on your phone.
+2. **I can spot your payments** In the bubble above the jar, no sheet, like point 1 (decided, 21 December). A bank alert drops in at the top of the phone ("Paid ₹20 to Sharma Store via UPI"); the jar looks up at it, face lifted, and follows it down as it lands under the jar. A "Cold drink, spotted" tag pops in, then the line below with a lock (decided; payments floating past was tried as A in version 17). Only the first thing gets an alert, and the shop is made up **(my call)**.
+   When you pay for cold drink, I spot it, so you never have to log it. Nothing leaves your phone.
    [Allow] Not now
 3. **I nudge you right after you buy.** In the bubble, no sheet (decided, 21 December). A day of nudges (decided; a single nudge following the payment, and nudges with tally marks, were the other ideas): three of Plink's nudges, worded by `rules.js`, stack under the jar with a time each (9:10 am, 1:30 pm, 6:45 pm): once, at the usual, one over. At 1 a day there are two. The first drops in and waits at the top while the jar looks up, as on point 2; the others come quicker. The jar hops as each lands, the same for one over **(my call)**.
-   So you think twice next time.
+   So you always know where today stands.
    [Allow notifications] Not now
 4. **Every morning, I show you yesterday's savings.** In the bubble, no sheet (decided, 21 December). Night to morning, plus the tap (decided; just watching the coins drop, and a week of mornings, were the other ideas): the splash's night sky fades in with the jar asleep, morning comes back as it wakes, and yesterday's message drops in at the top, waits and lands under the jar, as on point 2: "You had 1 cold drink yesterday instead of 2. Saved yesterday ₹20", with its coins on it, worked out by `rules.js` from point 1's example **(my call)**.
    Come back to drop them in the jar.
-   [Drop it in] flies the coins into the jar, then the button says [Continue], which goes to home
+   [Drop them in] flies the coins into the jar, then the button says [Continue], which goes to home
 
 All **(my call)**:
 
