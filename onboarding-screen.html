@@ -127,13 +127,15 @@ fieldset input:checked + span { background:var(--color-text); color:var(--white)
 .app, .app body { height:100%; overflow:hidden; overscroll-behavior:none; }
 .app body { padding:0; background:var(--color-surface); touch-action:manipulation; -webkit-tap-highlight-color:transparent; -webkit-user-select:none; user-select:none; }
 .app input { -webkit-user-select:text; user-select:text; }
-.app { --phone-radius:0px; }
-.app .bar, .app .clock, .app .keys { display:none; }
+.app:not(.framed) { --phone-radius:0px; }
+.app .bar, .app:not(.framed) .clock, .app .keys { display:none; }
 .app #onboarding { position:fixed; left:50%; top:0; margin:0 0 0 calc(var(--phone-width) / -2); }
 .app .phone { box-shadow:none; background-size:100% calc(100% - 240px); }
 .app .phone:has(.welcome) { background-size:100% 100%; }
 .app .scene { overflow:visible; }
-.app .back { top:12px; }
+.app:not(.framed) .back { top:12px; }
+/* The same page on a computer: the screen in a phone */
+.framed #onboarding { border-radius:var(--phone-radius); box-shadow:0 0 0 12px var(--color-text), 0 0 0 14px var(--color-mark-left), 0 24px 60px 8px var(--color-scrim); }
 .app .scene:has(> .hill) { inset:auto 0 0; }
 .app .keyboard .ask { min-height:0; }
 .app .keyboard .ask.typing { padding-block:var(--space-16); }
@@ -684,10 +686,10 @@ const pick = to => { if (to !== 'home') { firstDay = false; clearTimeout(homeTim
 const say = text => { q('.say').textContent = text; };
 
 // The jar stands 5 above the sheet, as at home, as big as fits with its coin held up above it
-// With the bubble above it, the jar leaves 170 at the top for it (in the app there's no clock up there, so just what the bubble needs)
+// With the bubble above it, the jar leaves 170 at the top for it (on a real phone there's no clock up there, so just what the bubble needs)
 function stand() {
   const sheet = q('.ask'), jar = q('.jar'), bubble = q('.ask .bubble'), y = SCREEN.h - sheet.offsetHeight;
-  const w = Math.max(1, Math.min(326, (y - 25) * 240 / 401, bubble ? (y - 5 - (APP ? bubble.offsetHeight + 36 : 170)) * 240 / 343 : 326)), x = (SCREEN.w - w) / 2, jarTop = y - 5 - w * 343 / 240;
+  const w = Math.max(1, Math.min(326, (y - 25) * 240 / 401, bubble ? (y - 5 - (APP && !framed() ? bubble.offsetHeight + 36 : 170)) * 240 / 343 : 326)), x = (SCREEN.w - w) / 2, jarTop = y - 5 - w * 343 / 240;
   if (bubble) bubble.style.top = jarTop - 24 - bubble.offsetHeight - y + 'px';
   Object.assign(jar.style, { left: x + 'px', top: jarTop + 'px', width: w + 'px', height: w * 352 / 240 + 'px', visibility: w < 50 ? 'hidden' : '' });
   return { x, y, w, jarTop };
@@ -842,22 +844,24 @@ async function leave() {
 function fit() {
   const root = $('onboarding');
   if (!APP) return root.style.setProperty('--z', Math.max(.5, Math.min(.835, (innerHeight - root.offsetTop - 16) / 932)));
-  // As wide as the phone. A short screen is drawn at least 740 high, and wider to match. On a computer it stays phone-shaped.
-  const see = visualViewport, z = innerWidth > 600 ? innerHeight / 932 : Math.min(innerWidth / 430, fullHeight() / 740);
-  const w = innerWidth > 600 ? 430 : innerWidth / z, h = see.height * see.scale / z, same = w === SCREEN.w && h === SCREEN.h;
+  // As wide as the phone. A short screen is drawn at least 740 high, and wider to match. On a computer it stays phone-shaped, in a frame.
+  const see = visualViewport, wide = framed(), z = wide ? Math.min(1, (innerHeight - 72) / 932) : Math.min(innerWidth / 430, fullHeight() / 740);
+  const w = wide ? 430 : innerWidth / z, h = wide ? 932 : see.height * see.scale / z, same = w === SCREEN.w && h === SCREEN.h;
   root.style.setProperty('--z', z);
-  root.style.top = see.offsetTop + 'px'; // iPhones slide the page up for the keyboard
+  document.documentElement.classList.toggle('framed', wide);
+  root.style.top = (wide ? (innerHeight - 932 * z) / 2 : see.offsetTop) + 'px'; // iPhones slide the page up for the keyboard
   if (same) return;
   Object.assign(SCREEN, { w, h });
   root.style.setProperty('--phone-width', w + 'px');
   root.style.setProperty('--phone-height', h + 'px');
-  root.classList.toggle('keyboard', see.height * see.scale < fullHeight() - 120);
+  root.classList.toggle('keyboard', !wide && see.height * see.scale < fullHeight() - 120);
   const size = Math.min(320, (h - 390) * 240 / 343);
   JAR = [(w - size) / 2, h - 260 - size * 343 / 240, size];
   if (q('.ask')) stand();
   else if (step === 'home') showHome();
   else if (q('.welcome')) splash(false);
 }
+const framed = () => APP && innerWidth > 600;
 // The height without the keyboard, which some phones take off innerHeight
 let tallest = [0, 0];
 function fullHeight() {
