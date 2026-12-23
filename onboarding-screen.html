@@ -122,7 +122,23 @@ fieldset input:checked + span { background:var(--color-text); color:var(--white)
 .total { margin:var(--space-8) 0 var(--space-16); }
 .plain { align-self:center; height:var(--button-small-height); margin-top:var(--space-12); padding:3px 18px 0; background:none; font-weight:700; }
 .say { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+
+/* On a real phone (app.html): only the screen, edge to edge. No drawn clock or keyboard, the phone has its own. */
+.app, .app body { height:100%; overflow:hidden; overscroll-behavior:none; }
+.app body { padding:0; background:var(--color-surface); touch-action:manipulation; -webkit-tap-highlight-color:transparent; -webkit-user-select:none; user-select:none; }
+.app input { -webkit-user-select:text; user-select:text; }
+.app { --phone-radius:0px; }
+.app .bar, .app .clock, .app .keys { display:none; }
+.app #onboarding { position:fixed; left:50%; top:0; margin:0 0 0 calc(var(--phone-width) / -2); }
+.app .phone { box-shadow:none; background-size:100% calc(100% - 240px); }
+.app .phone:has(.welcome) { background-size:100% 100%; }
+.app .scene { overflow:visible; }
+.app .back { top:12px; }
+.app .scene:has(> .hill) { inset:auto 0 0; }
+.app .keyboard .ask { min-height:0; }
+.app .keyboard .ask.typing { padding-block:var(--space-16); }
 </style>
+<script>const APP = new URLSearchParams(location.search).has('app'); document.documentElement.classList.toggle('app', APP);</script>
 </head>
 <body>
 <div class="bar">
@@ -160,7 +176,8 @@ const svg = (tag, inner = '') => { const g = document.createElementNS('http://ww
 const from = (el, frames, delay, duration, easing = 'ease-out') => el.animate(frames, { delay, duration, easing, fill: 'backwards' });
 const running = () => $('onboarding').getAnimations({ subtree: true });
 
-const JAR = [55, 215, 320], LID = [120, 29.5, 84, 43]; // lid: middle, radius and height, in the jar's own drawing
+let JAR = [55, 215, 320]; // fit() makes it smaller on a short screen
+const LID = [120, 29.5, 84, 43]; // lid: middle, radius and height, in the jar's own drawing
 const HILL = 'M0 640Q215 560 430 640V932H0z';
 // All three kinds, as big as fits under the face. An example, not real savings.
 const SPOTS = settle([1, 1.3, 1.15, 1, 1, 1.3, 1, 1.15, 1.3, 1, 1.15, 1, 1, 1.3], 20, LID_LINE)
@@ -234,13 +251,15 @@ ${c > .01 ? `<g transform="translate(${mx} ${my - lidH / 2 * s}) scale(1 ${c})">
 }
 
 const hill = `<path d="${HILL}" fill="var(--color-surface)"/>`;
+// As wide as the screen, for the hill
+const wide = inner => scene(inner).replace('width="430"', `width="${SCREEN.w}" preserveAspectRatio="none"`);
 const view = (jarHtml, rest = '') => {
   time = 'morning';
   const clouds = cloud(-40, 70, 1) + cloud(352, 120, 1) + cloud(-58, 470, .9);
   time = 'night';
   const starry = stars();
   time = 'morning';
-  return `<div class="phone" data-time="morning">${scene(clouds)}<div class="night" data-time="night">${scene(starry)}</div>${sunArt()}${scene(`<g class="hill">${hill}<path class="dark" d="${HILL}" fill="var(--color-text)" opacity="0"/></g>`)}${jarHtml}<svg class="scene turn" aria-hidden="true" viewBox="0 0 240 352" width="${JAR[2]}" height="${JAR[2] * 352 / 240}" style="left:${JAR[0]}px; top:${JAR[1]}px"></svg><span class="clock">8:10</span>${rest}</div>`;
+  return `<div class="phone" data-time="morning">${scene(clouds)}<div class="night" data-time="night">${scene(starry)}</div>${sunArt()}${wide(`<g class="hill">${hill}<path class="dark" d="${HILL}" fill="var(--color-text)" opacity="0"/></g>`)}${jarHtml}<svg class="scene turn" aria-hidden="true" viewBox="0 0 240 352" width="${JAR[2]}" height="${JAR[2] * 352 / 240}" style="left:${JAR[0]}px; top:${JAR[1]}px"></svg><span class="clock">8:10</span>${rest}</div>`;
 };
 
 function splash(play) {
@@ -539,7 +558,7 @@ async function playDemo() {
 async function flyIn(k, r, n, from, run, land) {
   const jar = q('.jar'), open = 'translate(-70px,-16px) rotate(-20deg)';
   jarLid().animate([{ transform: 'none' }, { transform: open }], { duration: 200, fill: 'forwards' });
-  const sc = parseFloat(jar.style.width) / 240, jl = parseFloat(jar.style.left), jt = parseFloat(jar.style.top), d = 2 * r * sc, z = q('.phone').getBoundingClientRect().width / 430;
+  const sc = parseFloat(jar.style.width) / 240, jl = parseFloat(jar.style.left), jt = parseFloat(jar.style.top), d = 2 * r * sc, z = q('.phone').getBoundingClientRect().width / SCREEN.w;
   const at = (x, y, s = 1) => `translate(${x - d / 2}px, ${y - d / 2}px) scale(${s})`;
   for (let i = 0; i < n; i++) {
     if (run !== demoRun) return;
@@ -658,29 +677,39 @@ function blinks(jar) {
 
 // Where something is, in the phone's own pixels
 function place(el) {
-  const home = q('.phone').getBoundingClientRect(), r = el.getBoundingClientRect(), z = home.width / 430;
+  const home = q('.phone').getBoundingClientRect(), r = el.getBoundingClientRect(), z = home.width / SCREEN.w;
   return { x: (r.left - home.left) / z, y: (r.top - home.top) / z, w: r.width / z };
 }
 const pick = to => { if (to !== 'home') { firstDay = false; clearTimeout(homeTimer); } step = to; document.querySelector(`[name=step][value=${to === 'item' ? 'empty' : to}]`).checked = true; document.querySelector('[data-end]').textContent = ''; };
 const say = text => { q('.say').textContent = text; };
 
+// The jar stands 5 above the sheet, as at home, as big as fits with its coin held up above it
+// With the bubble above it, the jar leaves 170 at the top for it (in the app there's no clock up there, so just what the bubble needs)
+function stand() {
+  const sheet = q('.ask'), jar = q('.jar'), bubble = q('.ask .bubble'), y = SCREEN.h - sheet.offsetHeight;
+  const w = Math.max(1, Math.min(326, (y - 25) * 240 / 401, bubble ? (y - 5 - (APP ? bubble.offsetHeight + 36 : 170)) * 240 / 343 : 326)), x = (SCREEN.w - w) / 2, jarTop = y - 5 - w * 343 / 240;
+  if (bubble) bubble.style.top = jarTop - 24 - bubble.offsetHeight - y + 'px';
+  Object.assign(jar.style, { left: x + 'px', top: jarTop + 'px', width: w + 'px', height: w * 352 / 240 + 'px', visibility: w < 50 ? 'hidden' : '' });
+  return { x, y, w, jarTop };
+}
+
 // Shows a step, or the same one again after its prices changed. The jar, sheet and keyboard are drawn once and then only move.
 function go(to, focus = true) {
   if (to !== 'how1' && q('.ask')) endDemo();
-  const was = place(q('.jar')), first = !q('.ask'), top = first ? 932 : place(q('.ask')).y, same = !first && to === step;
+  const was = place(q('.jar')), first = !q('.ask'), top = first ? SCREEN.h : place(q('.ask')).y, same = !first && to === step;
   // On the number the coin held up flies down beside its name
   const grow = q('.held .grow'), held = to === 'number' && !same && !calm() && grow?.getBoundingClientRect().width > 1 ? place(grow) : null;
   if (grow && to === 'number') grow.style.transition = 'none';
   if (first) $('onboarding').innerHTML = view(jarArt('j', JAR, { mood: 'wait', line: false, label: 'Plink, an empty jar with its eyes open' }).replace(face('wait'), HELD + askFace()),
     `<button class="more back" data-back aria-label="Back"><svg viewBox="0 0 20 20" width="20" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4L6 10l6 6"/></svg></button><div class="sheet ask"></div><div class="keys" aria-hidden="true"></div><p class="say" role="status"></p>`);
   pick(to);
-  const now = STEPS[to], sheet = q('.ask'), jar = q('.jar'), keys = q('.keys'), wasUp = keys.classList.contains('up');
-  sheet.classList.toggle('typing', !!now.keys);
+  const now = STEPS[to], sheet = q('.ask'), jar = q('.jar'), keys = q('.keys'), wasUp = keys.classList.contains('up'), drawn = !!now.keys && !APP;
+  sheet.classList.toggle('typing', drawn);
   sheet.classList.toggle('bare', to.startsWith('how'));
   delete sheet.dataset.dropped; // point 4 drops its coins once per visit
   sheet.innerHTML = `${now.html()}<button class="drop" data-next>${now.cta ?? 'Continue'}</button>${now.after?.() ?? ''}`;
   if (now.keys) keys.innerHTML = now.keys.map(row => `<div class="${to === 'price' ? 'wide' : ''}">${[...row].map(k => `<i>${k}</i>`).join('')}</div>`).join('') + (to === 'item' ? '<div><i class="space"></i></div>' : '');
-  keys.classList.toggle('up', !!now.keys);
+  keys.classList.toggle('up', drawn);
   if (first) blinks(jar);
   lookAt(0, 3);
   q('.face').classList.toggle('resting', to === 'number');
@@ -690,11 +719,7 @@ function go(to, focus = true) {
   const big = q('.ask .big');
   for (let size = 72; big && big.scrollWidth > big.clientWidth && size > 32;) big.style.fontSize = (size -= 4) + 'px';
 
-  // The jar stands 5 above the sheet, as at home, as big as fits with its coin held up above it
-  // With the bubble above it, the jar leaves 170 at the top for it
-  const bubble = q('.ask .bubble'), y = 932 - sheet.offsetHeight, w = Math.min(326, (y - 25) * 240 / 401, bubble ? (y - 5 - 170) * 240 / 343 : 326), x = (430 - w) / 2, jarTop = y - 5 - w * 343 / 240;
-  if (bubble) bubble.style.top = jarTop - 24 - bubble.offsetHeight - y + 'px';
-  Object.assign(jar.style, { left: x + 'px', top: jarTop + 'px', width: w + 'px', height: w * 352 / 240 + 'px' });
+  const { x, y, w, jarTop } = stand();
   const target = held && q(`.ask [data-coin="${answers.length - 1}"]`);
   if (target) {
     const end = place(target), fly = target.cloneNode(true);
@@ -710,7 +735,7 @@ function go(to, focus = true) {
     // A sheet that was taller starts higher up, with the gap under it filled
     const gap = `0 ${Math.max(0, y - top)}px 0 var(--color-surface)`;
     glide(sheet, [{ transform: `translateY(${top - y}px)`, boxShadow: gap }, { transform: 'none', boxShadow: gap }]);
-    if (wasUp !== !!now.keys) glide(keys, [{ transform: wasUp ? 'none' : 'translateY(100%)' }, {}]);
+    if (wasUp !== drawn) glide(keys, [{ transform: wasUp ? 'none' : 'translateY(100%)' }, {}]);
     if (first) glide(q('.hill'), [{ opacity: 1 }, {}]);
     if (!same) for (const el of sheet.children) glide(el, [{ opacity: 0 }, {}]);
   }
@@ -814,7 +839,32 @@ async function leave() {
 }
 
 // shortcut: .835 is a real phone's size on a 13-inch MacBook at 1440 x 900, change it for another display
-function fit() { $('onboarding').style.setProperty('--z', Math.max(.5, Math.min(.835, (innerHeight - $('onboarding').offsetTop - 16) / 932))); }
+function fit() {
+  const root = $('onboarding');
+  if (!APP) return root.style.setProperty('--z', Math.max(.5, Math.min(.835, (innerHeight - root.offsetTop - 16) / 932)));
+  // As wide as the phone. A short screen is drawn at least 740 high, and wider to match. On a computer it stays phone-shaped.
+  const see = visualViewport, z = innerWidth > 600 ? innerHeight / 932 : Math.min(innerWidth / 430, fullHeight() / 740);
+  const w = innerWidth > 600 ? 430 : innerWidth / z, h = see.height * see.scale / z, same = w === SCREEN.w && h === SCREEN.h;
+  root.style.setProperty('--z', z);
+  root.style.top = see.offsetTop + 'px'; // iPhones slide the page up for the keyboard
+  if (same) return;
+  Object.assign(SCREEN, { w, h });
+  root.style.setProperty('--phone-width', w + 'px');
+  root.style.setProperty('--phone-height', h + 'px');
+  root.classList.toggle('keyboard', see.height * see.scale < fullHeight() - 120);
+  const size = Math.min(320, (h - 390) * 240 / 343);
+  JAR = [(w - size) / 2, h - 260 - size * 343 / 240, size];
+  if (q('.ask')) stand();
+  else if (step === 'home') showHome();
+  else if (q('.welcome')) splash(false);
+}
+// The height without the keyboard, which some phones take off innerHeight
+let tallest = [0, 0];
+function fullHeight() {
+  tallest = tallest[0] === innerWidth && document.activeElement?.matches('input') ? [innerWidth, Math.max(tallest[1], innerHeight)] : [innerWidth, innerHeight];
+  return tallest[1];
+}
+if (APP) for (const type of ['resize', 'scroll']) visualViewport.addEventListener(type, fit);
 addEventListener('resize', fit);
 
 function startOver() { answers = blank(); draft = ''; splash(true); }
@@ -832,7 +882,7 @@ document.addEventListener('change', e => {
     thing().most = +e.target.value;
     check();
     const { x } = place(e.target.closest('label'));
-    lookAt((x + 75 - 215) / 60, 3);
+    lookAt((x + 75 - SCREEN.w / 2) / 60, 3);
     squint();
   }
 });

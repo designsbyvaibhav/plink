@@ -133,6 +133,9 @@ const hero = () => `<p class="big" data-saved>${R.rupees(saved())}</p>`;
 const spent = () => firstDay ? '<p class="small soft">Coins you save today arrive tomorrow morning.</p>' : '';
 const cashRow = () => `<span class="small soft">Paid in cash?</span>${s.things.map(cash).join('')}`;
 
+// The screen's own size. app.html changes it to fit the phone it is opened on.
+const SCREEN = { w: 430, h: 932 };
+
 // ---- Home ----
 // Dark strokes are today. Pale ones run on to the usual. Fives are crossed, as on paper.
 function tally(t, h) {
@@ -153,9 +156,10 @@ const inHand = () => recap && s.things.length === 1;
 const SIZES = { one: { recap: [350, 340], waiting: [326, 400], resting: [382, 340] }, more: { recap: [318, 390], waiting: [291, 457], resting: [328, 418] } };
 function home(p) {
   const waiting = R.waitingCoins(s).length > 0;
-  const [w, h] = SIZES[s.things.length === 1 ? 'one' : 'more'][recap ? 'recap' : waiting ? 'waiting' : 'resting'];
+  const [most, h] = SIZES[s.things.length === 1 ? 'one' : 'more'][recap ? 'recap' : waiting ? 'waiting' : 'resting'];
+  const w = Math.min(most, (SCREEN.h - 45 - h) * 240 / 343); // smaller on a short screen
   return scene(`${stars()}${cloud(-40, 70, 1)}${cloud(352, 120, 1)}${cloud(-58, 300, .9)}`)
-    + jar('j', p, [waiting && !inHand() ? 8 : (430 - w) / 2, 927 - h - w * 343 / 240, w], [1], 2)
+    + jar('j', p, [waiting && !inHand() ? 8 : (SCREEN.w - w) / 2, SCREEN.h - 5 - h - w * 343 / 240, w], [1], 2)
     + `<div class="sheet" style="height:${h}px"><div>${hero()}<div class="split"><p class="title">saved so far</p>${spent()}</div></div>${dropButton()}<div><p class="small soft eyebrow">Today</p>${counts()}</div><div class="cash">${cashRow()}</div></div>`;
 }
 
