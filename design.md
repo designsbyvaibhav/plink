@@ -351,7 +351,7 @@ Brainstormed and parked. Not part of the prototype.
 
 ### To do: the bigger jar
 
-**After the onboarding flow is designed.** The user asked to be reminded then.
+**You decided (28 December 2026):** later, once the rest of the app is finished. Remind the user then.
 
 - Design the new jar, the old one breaking, and the coins moving over.
 - `rules.js` still has the old way: a jar is full by money (`jarFull`), and the next one starts empty (`startNextJar`). Nothing on screen uses that yet. Until this is built, a jar can pass 100 coins and nothing happens.

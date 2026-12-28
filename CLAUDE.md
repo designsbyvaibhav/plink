@@ -35,7 +35,7 @@ Clickable web prototype, shown as a phone screen, of an Android app. People pick
 1. Home screen: jar biggest, money saved as the main number, today's count second (`home-screen.html`, the user is still refining it)
 2. Design system made from it, for all other screens: **made** (`design-system.html`)
 3. Onboarding flow: designed and **built**, into home (`onboarding.md`)
-4. **Once the onboarding flow is designed, remind the user to design the bigger jar.** They asked for this. A jar breaks past 100 coins and its coins move into the new one: see "To do: the bigger jar" in `design.md`.
+4. **The bigger jar: later** (decided 28 December 2026). The user was reminded and wants to finish the rest of the app first. Remind them again once it is. A jar breaks past 100 coins and its coins move into the new one: see "To do: the bigger jar" in `design.md`.
 5. **After the app is final: an .apk for the user's own phone** (decided 21 December 2026). Not for a store: to test, and to show recruiters. Offline, no bank connection: read payment app notifications first, bank SMS as a fallback (sideloaded, so SMS permission is fine, but banks are reported to stop SMS for UPI up to ₹500 from January 2027). Still to decide: wrap the prototype (Capacitor, with a native Kotlin part for reading payments; Claude's recommendation) or rebuild natively in Kotlin and Compose.
 
 ## Making screens
